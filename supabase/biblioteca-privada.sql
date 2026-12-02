@@ -1,12 +1,11 @@
 -- Biblioteca privada del Aula Foguista
--- Ejecutar una sola vez en Supabase > SQL Editor > New query.
+-- Esta configuración ya fue aplicada en el proyecto de Supabase.
+-- Si se necesita repetirla en otro proyecto, ejecutar una sola vez en SQL Editor.
 
--- Bucket privado para videos y documentos del curso.
 insert into storage.buckets (id, name, public)
 values ('foguista-materiales', 'foguista-materiales', false)
 on conflict (id) do update set public = false;
 
--- El catálogo guarda la ubicación privada y los datos que se muestran en el aula.
 create table if not exists public.course_materials (
   id uuid primary key default gen_random_uuid(),
   module_key text not null,
@@ -26,17 +25,13 @@ alter table public.course_materials enable row level security;
 revoke all on public.course_materials from anon, authenticated;
 grant select on public.course_materials to authenticated;
 
-drop policy if exists "Authorized students read active course materials" on public.course_materials;
-create policy "Authorized students read active course materials"
+create policy "Aula Foguista members read active course materials"
 on public.course_materials
 for select
 to authenticated
 using (active = true);
 
--- Los alumnos autenticados pueden ver y reproducir los objetos del bucket.
--- No se concede upload/delete desde la web; el equipo carga los archivos desde el panel de Supabase.
-drop policy if exists "Authorized students read private course files" on storage.objects;
-create policy "Authorized students read private course files"
+create policy "Aula Foguista members read private course files"
 on storage.objects
 for select
 to authenticated
