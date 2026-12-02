@@ -19,6 +19,10 @@
 .auth-form .button{width:100%;margin-top:22px}
 .auth-message{min-height:22px;margin:13px 0 0;color:#ffc5b9;font-size:13px}
 .auth-message.success{color:#9ce0c0}
+.auth-form[hidden]{display:none!important}
+.auth-link{display:block;margin:13px auto 0;border:0;background:transparent;color:#9fd1d7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.auth-link:hover{color:#fff}
+
 .auth-help{padding-top:16px;border-top:1px solid var(--line);color:#91a4b2;font-size:12px;text-align:center}
 .auth-screen[hidden],.app[hidden]{display:none!important}
 .top-actions{display:flex;align-items:center;gap:10px}
@@ -43,10 +47,30 @@
 <button class="button" id="loginSubmit" type="submit">Ingresar</button>
 <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
 </form>
+
+<button class="auth-link" id="showPasswordReset" type="button">¿Todavía no tienes contraseña o la olvidaste?</button>
+<form class="auth-form" id="passwordResetForm" hidden>
+<p class="auth-intro">Te enviaremos un enlace para crear o recuperar la contraseña de tu cuenta.</p>
+<label for="resetEmail">Correo electrónico</label>
+<input class="auth-input" id="resetEmail" name="email" type="email" autocomplete="email" required>
+<button class="button" id="requestResetButton" type="submit">Enviar enlace</button>
+<p class="auth-message" id="resetMessage" role="status" aria-live="polite"></p>
+<button class="auth-link" id="backToLogin" type="button">Volver al ingreso</button>
+</form>
+<form class="auth-form" id="newPasswordForm" hidden>
+<p class="auth-intro">Crea una contraseña para tu cuenta. Usa al menos 8 caracteres.</p>
+<label for="newPassword">Nueva contraseña</label>
+<input class="auth-input" id="newPassword" name="password" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirmNewPassword">Repetir contraseña</label>
+<input class="auth-input" id="confirmNewPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button class="button" id="savePasswordButton" type="submit">Guardar contraseña</button>
+<p class="auth-message" id="newPasswordMessage" role="status" aria-live="polite"></p>
+</form>
 <div class="auth-help">¿Necesitás acceso? Contactá al equipo del curso.</div>
 </section>
 </div>
 <div class="app" id="classroomApp" hidden>
+<div class="sidebar-backdrop" id="navBackdrop"></div>
 <aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div class="side-label">Curso de Foguista</div><button class="nav module-link" data-module="all">◈ <span>Todos los módulos</span></button><button class="nav module-link" data-module="m1">▸ <span>Módulo de ejemplo 1</span></button><button class="nav module-link" data-module="m2">▸ <span>Módulo de ejemplo 2</span></button><button class="nav module-link" data-module="m3">▸ <span>Módulo de ejemplo 3</span></button><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
 <main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><div class="top-actions"><span class="sample-chip">Vista de diseño · contenido de ejemplo</span><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
 <div class="content">
@@ -56,7 +80,6 @@
 <div class="video-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><div class="dialog-head"><div class="dialog-title" id="modalTitle">Recurso<span></span></div><button class="close" aria-label="Cerrar ventana">×</button></div><div class="player" id="player"></div><div class="dialog-foot" id="dialogFoot">Reproductor de muestra</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-
 const SUPABASE_URL='https://oehhvayedbftlabisyam.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-YaZ12VpvBWGyLEpqH07JA_6A_8tJkf';
 const authScreen=document.getElementById('authScreen');
@@ -65,19 +88,51 @@ const loginForm=document.getElementById('loginForm');
 const authMessage=document.getElementById('authMessage');
 const loginSubmit=document.getElementById('loginSubmit');
 const logoutButton=document.getElementById('logoutButton');
+const passwordResetForm=document.getElementById('passwordResetForm');
+const resetMessage=document.getElementById('resetMessage');
+const showPasswordReset=document.getElementById('showPasswordReset');
+const backToLogin=document.getElementById('backToLogin');
+const newPasswordForm=document.getElementById('newPasswordForm');
+const newPasswordMessage=document.getElementById('newPasswordMessage');
+const resetEmail=document.getElementById('resetEmail');
+let passwordSetupFlow=/(?:type=invite|type=recovery)/i.test(window.location.hash);
+function setSignedIn(session){
+  const signedIn=Boolean(session&&session.user);
+  authScreen.hidden=signedIn;
+  classroomApp.hidden=!signedIn;
+}
+function showLogin(){
+  passwordSetupFlow=false;
+  loginForm.hidden=false;
+  passwordResetForm.hidden=true;
+  newPasswordForm.hidden=true;
+  authScreen.hidden=false;
+  classroomApp.hidden=true;
+}
+function showPasswordSetup(){
+  passwordSetupFlow=true;
+  authScreen.hidden=false;
+  classroomApp.hidden=true;
+  loginForm.hidden=true;
+  passwordResetForm.hidden=true;
+  newPasswordForm.hidden=false;
+}
 if(!window.supabase){
   authMessage.textContent='No se pudo cargar el acceso. Recargá la página e intentá de nuevo.';
 }else{
   const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-  function setSignedIn(session){
-    const signedIn=Boolean(session&&session.user);
-    authScreen.hidden=signedIn;
-    classroomApp.hidden=!signedIn;
-  }
-  authClient.auth.onAuthStateChange((_event,session)=>setSignedIn(session));
+  if(passwordSetupFlow) showPasswordSetup();
+  authClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&/type=invite/i.test(window.location.hash))){
+      showPasswordSetup();
+    }else if(!passwordSetupFlow){
+      setSignedIn(session);
+    }
+  });
   authClient.auth.getSession().then(({data,error})=>{
     if(error) authMessage.textContent='No pudimos comprobar el acceso. Recargá e intentá de nuevo.';
-    setSignedIn(data?.session||null);
+    if(passwordSetupFlow) showPasswordSetup();
+    else setSignedIn(data?.session||null);
   });
   loginForm.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -95,17 +150,66 @@ if(!window.supabase){
       return;
     }
     loginForm.reset();
-    authMessage.textContent='Acceso confirmado.';
-    authMessage.classList.add('success');
     loginSubmit.disabled=false;
     loginSubmit.textContent='Ingresar';
+  });
+  showPasswordReset.addEventListener('click',()=>{
+    resetEmail.value=document.getElementById('loginEmail').value.trim();
+    authMessage.textContent='';
+    loginForm.hidden=true;
+    passwordResetForm.hidden=false;
+    resetMessage.textContent='';
+    resetEmail.focus();
+  });
+  backToLogin.addEventListener('click',showLogin);
+  passwordResetForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const requestButton=document.getElementById('requestResetButton');
+    requestButton.disabled=true;
+    requestButton.textContent='Enviando…';
+    resetMessage.textContent='';
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await authClient.auth.resetPasswordForEmail(resetEmail.value.trim(),{redirectTo});
+    resetMessage.textContent=error
+      ?'No pudimos enviar el enlace. Verificá el correo e intentá de nuevo.'
+      :'Si el correo corresponde a una cuenta del curso, recibirás un enlace para crear o recuperar la contraseña.';
+    requestButton.disabled=false;
+    requestButton.textContent='Enviar enlace';
+  });
+  newPasswordForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    newPasswordMessage.textContent='';
+    newPasswordMessage.classList.remove('success');
+    const password=document.getElementById('newPassword').value;
+    const confirmation=document.getElementById('confirmNewPassword').value;
+    if(password!==confirmation){
+      newPasswordMessage.textContent='Las contraseñas no coinciden.';
+      return;
+    }
+    const saveButton=document.getElementById('savePasswordButton');
+    saveButton.disabled=true;
+    saveButton.textContent='Guardando…';
+    const {data,error}=await authClient.auth.updateUser({password});
+    if(error){
+      newPasswordMessage.textContent='No pudimos guardar la contraseña. Probá con otra de al menos 8 caracteres.';
+      saveButton.disabled=false;
+      saveButton.textContent='Guardar contraseña';
+      return;
+    }
+    newPasswordMessage.textContent='Contraseña guardada. Ya puedes ingresar al aula.';
+    newPasswordMessage.classList.add('success');
+    newPasswordForm.reset();
+    saveButton.disabled=false;
+    saveButton.textContent='Guardar contraseña';
+    passwordSetupFlow=false;
+    history.replaceState({},document.title,window.location.pathname+window.location.search);
+    setSignedIn({user:data.user});
   });
   logoutButton.addEventListener('click',async()=>{
     const {error}=await authClient.auth.signOut();
     if(error) authMessage.textContent='No pudimos cerrar la sesión. Intentá de nuevo.';
   });
 }
-
 const modules=[
  {id:'m1',title:'Módulo de ejemplo 1',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 1','Video de clase · duración a definir'],['video','Clase de ejemplo 2','Video de clase · duración a definir'],['doc','Documento de ejemplo','PDF o diapositivas']]},
  {id:'m2',title:'Módulo de ejemplo 2',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 3','Video de clase · duración a definir'],['doc','Material de consulta','PDF o diapositivas']]},
@@ -116,7 +220,8 @@ function renderModules(filter=''){moduleList.innerHTML='';let visible=0;for(cons
 function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
 document.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
-document.getElementById('search').addEventListener('input',e=>renderModules(e.target.value));\nconst sidebar=document.querySelector('.sidebar'),menuToggle=document.getElementById('menuToggle'),navBackdrop=document.getElementById('navBackdrop');function closeMobileMenu(){sidebar.classList.remove('mobile-open');navBackdrop.classList.remove('show');menuToggle.setAttribute('aria-expanded','false')}menuToggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('mobile-open');navBackdrop.classList.toggle('show',open);menuToggle.setAttribute('aria-expanded',String(open))});navBackdrop.addEventListener('click',closeMobileMenu);document.querySelectorAll('.sidebar .nav').forEach(n=>n.addEventListener('click',()=>{if(window.matchMedia('(max-width:780px)').matches)closeMobileMenu()}));
+document.getElementById('search').addEventListener('input',e=>renderModules(e.target.value));
+const sidebar=document.querySelector('.sidebar'),menuToggle=document.getElementById('menuToggle'),navBackdrop=document.getElementById('navBackdrop');function closeMobileMenu(){sidebar.classList.remove('mobile-open');navBackdrop.classList.remove('show');menuToggle.setAttribute('aria-expanded','false')}menuToggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('mobile-open');navBackdrop.classList.toggle('show',open);menuToggle.setAttribute('aria-expanded',String(open))});navBackdrop.addEventListener('click',closeMobileMenu);document.querySelectorAll('.sidebar .nav').forEach(n=>n.addEventListener('click',()=>{if(window.matchMedia('(max-width:780px)').matches)closeMobileMenu()}));
 const modal=document.getElementById('modal'),player=document.getElementById('player');function openResource(title,kind){document.getElementById('modalTitle').innerHTML=title+'<small>'+(kind==='doc'?'Documento de muestra':'Clase grabada · reproductor integrado')+'</small>';player.replaceChildren();const box=document.createElement('div');box.className='placeholder';box.innerHTML=kind==='doc'?'<div class="playmark">▤</div><b>El documento se abrirá aquí</b><p>En la versión final, aquí se mostrará el PDF o la presentación.</p>':'<div class="playmark">▶</div><b>El video de la clase aparecerá aquí</b><p>En la versión final, el reproductor integrado mostrará el video dentro de esta ventana.</p>';player.append(box);document.getElementById('dialogFoot').textContent=kind==='doc'?'Documento de consulta · contenido de muestra.':'Video de clase · reproductor integrado de muestra.';modal.classList.add('show')}
 document.querySelector('.close').addEventListener('click',()=>modal.classList.remove('show'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('show')});renderModules();
 </script></body></html>
