@@ -277,6 +277,13 @@ const modal=document.getElementById('modal'),player=document.getElementById('pla
   if(error||!data?.embedUrl){loading.textContent=data?.error||'No pudimos abrir este video. Contactá al equipo del curso.';foot.textContent='Video protegido';return}
   player.replaceChildren();const frame=document.createElement('iframe');frame.title=title;frame.src=data.embedUrl;frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.append(frame);foot.textContent='Reproducción protegida · el acceso del video se renueva mientras estás conectado.';return
  }
+ if(kind==='video'&&path){
+  const loading=document.createElement('div');loading.className='placeholder';loading.textContent='Preparando la reproducción segura…';player.append(loading);
+  const {data,error}=await authClient.functions.invoke('r2-playback',{body:{objectKey:path}});
+  if(error||!data?.playbackUrl){loading.textContent=data?.error||'No pudimos abrir este video. Contactá al equipo del curso.';foot.textContent='Video protegido';return}
+  player.replaceChildren();const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=data.playbackUrl;player.append(video);
+  foot.textContent='Video privado · el enlace temporal vence en 1 hora.';return
+ }
  if(!path){const box=document.createElement('div');box.className='placeholder';box.innerHTML=kind==='doc'?'<div class="playmark">▤</div><b>El documento se abrirá aquí</b><p>En la versión final, aquí se mostrará el PDF o la presentación.</p>':'<div class="playmark">▶</div><b>El video de la clase aparecerá aquí</b><p>En la versión final, el reproductor integrado mostrará el video dentro de esta ventana.</p>';player.append(box);foot.textContent='Contenido de ejemplo';return}
  const loading=document.createElement('div');loading.className='placeholder';loading.textContent='Abriendo el material privado…';player.append(loading);
  const {data,error}=await authClient.storage.from(PRIVATE_BUCKET).createSignedUrl(path,600);
