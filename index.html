@@ -6,18 +6,106 @@
 <style>
 :root{--bg:#101b28;--panel:#172733;--panel2:#1c303d;--line:#2b4050;--text:#edf3f6;--muted:#aab9c5;--soft:#8195a4;--accent:#efa849;--green:#67c5a2;--blue:#86c9d3}*{box-sizing:border-box}body{margin:0;background:#e8edf0;color:var(--text);font:16px/1.5 Arial,sans-serif}.app{max-width:1500px;min-height:100vh;margin:auto;background:var(--bg);display:grid;grid-template-columns:255px 1fr;box-shadow:0 10px 50px #0e1b2920}.sidebar{background:#121f2b;border-right:1px solid var(--line);padding:26px 16px}.brand{font-weight:800;letter-spacing:.13em;font-size:19px;margin:0 10px 2px}.brand-sub{margin:0 10px 30px;color:#91a4b2;font-size:12px;letter-spacing:.12em}.side-label{margin:22px 10px 8px;color:#8296a4;text-transform:uppercase;font-size:12px;letter-spacing:.12em}.nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#c2cdd4;text-align:left;border-radius:9px;padding:11px 12px;margin:3px 0;font:inherit;font-size:14px;cursor:pointer}.nav:hover,.nav.active{background:#243847;color:white}.nav .num{margin-left:auto;color:#91a4b2;font-size:12px}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#adbdc7}.crumb{font-size:13px;color:#95a8b4}.sample-chip{border:1px solid #69502f;background:#382f22;color:#f4c77e;padding:6px 11px;border-radius:99px;font-size:12px}.content{max-width:1080px;padding:35px 42px 70px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:bold}.title{font-size:32px;line-height:1.2;margin:7px 0;letter-spacing:-.025em}.desc{color:var(--muted);margin:0 0 24px}.welcome{padding:27px;border-radius:16px;background:linear-gradient(120deg,#203543,#26352f);border:1px solid #344957;margin:18px 0 28px}.welcome h2{font-size:24px;margin:5px 0}.welcome p{color:#bfccd3;margin:0 0 18px}.button{border:0;border-radius:9px;background:var(--accent);color:#17232c;font-weight:bold;padding:11px 16px;font-size:14px;cursor:pointer}.button:hover{filter:brightness(1.06)}.section-title{font-size:20px;margin:27px 0 12px}.course-card{display:flex;align-items:center;gap:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:12px 0}.course-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:13px;background:#344934;color:#c1e1be;font-size:26px;flex:none}.course-info{flex:1}.course-info h3{margin:0 0 4px;font-size:18px}.course-info p{margin:0;color:var(--muted);font-size:14px}.course-info small{display:block;color:var(--soft);margin-top:7px;font-size:13px}.search{width:min(100%,380px);height:44px;background:#172733;color:var(--text);border:1px solid #38505e;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;outline:none}.search:focus{border-color:var(--accent)}.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.module{border:1px solid var(--line);border-radius:13px;background:#14232e;margin:12px 0;overflow:hidden}.module-head{width:100%;display:flex;align-items:center;gap:12px;padding:15px 17px;background:#192b37;color:var(--text);border:0;text-align:left;font:inherit;cursor:pointer}.module-head:hover{background:#203541}.module-symbol{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:#293e4b;color:var(--accent);font-weight:bold}.module-title{flex:1}.module-title b{display:block;font-size:15px}.module-title small{color:var(--muted);font-size:13px}.chev{font-size:18px;color:#a9bac5;transition:transform .15s}.module.open .chev{transform:rotate(90deg)}.lessons{display:none;padding:5px 12px 12px}.module.open .lessons{display:block}.lesson{width:100%;display:flex;align-items:center;gap:13px;background:transparent;border:0;border-top:1px solid #283c49;color:var(--text);padding:13px 9px;text-align:left;font:inherit;cursor:pointer}.lesson:hover{background:#1d303d}.lesson-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#2b414e;color:var(--accent);flex:none}.lesson.doc .lesson-icon{color:var(--blue)}.lesson span.label{flex:1}.lesson b{display:block;font-size:14px}.lesson small{display:block;color:var(--muted);font-size:13px}.lesson .more{color:#9aadb9;font-size:18px}.note{margin-top:22px;padding:13px 15px;border-radius:10px;background:#172733;color:#aab9c5;font-size:13px}.empty{display:none;color:var(--muted);padding:20px;text-align:center}.video-modal{position:fixed;inset:0;background:#07111acc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.video-modal.show{display:flex}.dialog{width:min(820px,100%);background:#13222e;border:1px solid #395061;border-radius:15px;overflow:hidden;box-shadow:0 30px 90px #0009}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid #2d414f}.dialog-title{font-size:16px;font-weight:bold}.dialog-title small{display:block;font-size:13px;color:var(--muted);font-weight:normal}.close{border:0;background:#263a47;color:white;border-radius:8px;width:36px;height:36px;font-size:22px;cursor:pointer}.player{aspect-ratio:16/9;background:#05090c;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;max-width:480px;padding:24px;color:#dce5ea}.placeholder .playmark{font-size:50px;color:var(--accent)}.placeholder p{color:#aab9c5;font-size:14px}.dialog-foot{padding:12px 18px;color:#aab9c5;font-size:13px}.mobile-menu{display:none;border:0;background:transparent;color:#fff;font:inherit;font-size:20px;padding:0 8px 0 0;cursor:pointer}.sidebar-backdrop{display:none}
 @media(max-width:780px){.app{display:block}.sidebar{display:none}.sidebar.mobile-open{display:block;position:fixed;z-index:30;left:0;top:0;bottom:0;width:270px;overflow-y:auto;box-shadow:12px 0 35px #0007}.sidebar-backdrop.show{display:block;position:fixed;inset:0;background:#07111a99;z-index:25}.topbar{height:58px;padding:0 17px}.mobile-menu{display:inline-block;margin-right:10px;color:white}.content{padding:25px 18px 55px}.title{font-size:27px}.row{align-items:stretch;flex-direction:column}.course-card{align-items:flex-start;flex-wrap:wrap}.course-info{min-width:calc(100% - 85px)}.course-card .button{margin-left:80px}.module-head{padding:13px}.video-modal{padding:10px}.dialog{width:100%}.dialog-head{padding:11px 13px}.player{aspect-ratio:16/10}.welcome{padding:20px}}
+
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#213948 0%,#101b28 58%);color:var(--text)}
+.auth-card{width:min(460px,100%);padding:34px;border:1px solid #344957;border-radius:18px;background:#14232e;box-shadow:0 28px 80px #0005}
+.auth-brand{font-size:20px;font-weight:800;letter-spacing:.14em}
+.auth-sub{margin:3px 0 26px;color:#91a4b2;font-size:11px;letter-spacing:.12em}
+.auth-card h1{font-size:28px;margin:0 0 8px}
+.auth-intro{margin:0 0 24px;color:var(--muted);font-size:14px}
+.auth-form label{display:block;margin:15px 0 6px;color:#dbe5eb;font-size:13px;font-weight:bold}
+.auth-input{display:block;width:100%;height:44px;padding:0 12px;border:1px solid #38505e;border-radius:9px;background:#101b28;color:var(--text);font:inherit;outline:none}
+.auth-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #efa84922}
+.auth-form .button{width:100%;margin-top:22px}
+.auth-message{min-height:22px;margin:13px 0 0;color:#ffc5b9;font-size:13px}
+.auth-message.success{color:#9ce0c0}
+.auth-help{padding-top:16px;border-top:1px solid var(--line);color:#91a4b2;font-size:12px;text-align:center}
+.auth-screen[hidden],.app[hidden]{display:none!important}
+.top-actions{display:flex;align-items:center;gap:10px}
+.logout-button{border:1px solid #3a5260;border-radius:8px;background:transparent;color:#d7e1e7;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}
+.logout-button:hover{background:#243847}
+@media(max-width:780px){.auth-card{padding:26px 21px}.top-actions{gap:6px}.sample-chip{padding:5px 8px;font-size:10px}.logout-button{padding:6px 8px;font-size:11px}}
+
 </style>
 </head>
 <body>
-<div class="app">
+<div class="auth-screen" id="authScreen">
+<section class="auth-card" aria-labelledby="authTitle">
+<div class="auth-brand">FOGUISTA</div>
+<p class="auth-sub">AULA DE FORMACIÓN · CURSO DE FOGUISTA</p>
+<h1 id="authTitle">Ingresar al aula</h1>
+<p class="auth-intro">Un espacio exclusivo para quienes forman parte del curso. Ingresá con el correo y la contraseña habilitados por el equipo.</p>
+<form class="auth-form" id="loginForm">
+<label for="loginEmail">Correo electrónico</label>
+<input class="auth-input" id="loginEmail" name="email" type="email" autocomplete="email" required>
+<label for="loginPassword">Contraseña</label>
+<input class="auth-input" id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+<button class="button" id="loginSubmit" type="submit">Ingresar</button>
+<p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+</form>
+<div class="auth-help">¿Necesitás acceso? Contactá al equipo del curso.</div>
+</section>
+</div>
+<div class="app" id="classroomApp" hidden>
 <aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div class="side-label">Curso de Foguista</div><button class="nav module-link" data-module="all">◈ <span>Todos los módulos</span></button><button class="nav module-link" data-module="m1">▸ <span>Módulo de ejemplo 1</span></button><button class="nav module-link" data-module="m2">▸ <span>Módulo de ejemplo 2</span></button><button class="nav module-link" data-module="m3">▸ <span>Módulo de ejemplo 3</span></button><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
-<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><span class="sample-chip">Vista de diseño · contenido de ejemplo</span></header>
+<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><div class="top-actions"><span class="sample-chip">Vista de diseño · contenido de ejemplo</span><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
 <div class="content">
 <section class="page active" id="course"><p class="crumb">CURSO DE FOGUISTA</p><span class="eyebrow">Curso de Foguista</span><div class="row"><div><h1 class="title">Programa del curso</h1><p class="desc">Este espacio reúne las clases grabadas y los materiales del curso para consultarlos desde un solo lugar.</p></div><input class="search" id="search" type="search" placeholder="Buscar una clase o documento…" aria-label="Buscar clases y materiales"></div><div class="note" style="margin:0 0 18px">Los títulos de estos módulos son provisionales. Después los cambiamos por el programa real.</div><div id="moduleList"></div><div class="empty" id="empty">No encontré materiales con esa búsqueda.</div></section>
 <section class="page" id="help"><span class="eyebrow">Ayuda</span><h1 class="title">Cómo usar el aula</h1><p class="desc">Una guía breve para quienes ingresen al curso.</p><article class="course-card"><div class="course-icon">1</div><div class="course-info"><h3>Abre un módulo</h3><p>Elige el tema que quieras estudiar en el menú o en la lista del curso.</p></div></article><article class="course-card"><div class="course-icon">2</div><div class="course-info"><h3>Selecciona una clase</h3><p>Los videos se abrirán en un reproductor dentro del aula. Los documentos se mostrarán en su propia ventana.</p></div></article><article class="course-card"><div class="course-icon">3</div><div class="course-info"><h3>Continúa a tu ritmo</h3><p>Podrás volver al listado y abrir otro recurso cuando quieras.</p></div></article></section>
 </div></main></div>
 <div class="video-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><div class="dialog-head"><div class="dialog-title" id="modalTitle">Recurso<span></span></div><button class="close" aria-label="Cerrar ventana">×</button></div><div class="player" id="player"></div><div class="dialog-foot" id="dialogFoot">Reproductor de muestra</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
+const SUPABASE_URL='https://oehhvayedbftlabisyam.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-YaZ12VpvBWGyLEpqH07JA_6A_8tJkf';
+const authScreen=document.getElementById('authScreen');
+const classroomApp=document.getElementById('classroomApp');
+const loginForm=document.getElementById('loginForm');
+const authMessage=document.getElementById('authMessage');
+const loginSubmit=document.getElementById('loginSubmit');
+const logoutButton=document.getElementById('logoutButton');
+if(!window.supabase){
+  authMessage.textContent='No se pudo cargar el acceso. Recargá la página e intentá de nuevo.';
+}else{
+  const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  function setSignedIn(session){
+    const signedIn=Boolean(session&&session.user);
+    authScreen.hidden=signedIn;
+    classroomApp.hidden=!signedIn;
+  }
+  authClient.auth.onAuthStateChange((_event,session)=>setSignedIn(session));
+  authClient.auth.getSession().then(({data,error})=>{
+    if(error) authMessage.textContent='No pudimos comprobar el acceso. Recargá e intentá de nuevo.';
+    setSignedIn(data?.session||null);
+  });
+  loginForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    authMessage.textContent='';
+    authMessage.classList.remove('success');
+    loginSubmit.disabled=true;
+    loginSubmit.textContent='Ingresando…';
+    const email=document.getElementById('loginEmail').value.trim();
+    const password=document.getElementById('loginPassword').value;
+    const {error}=await authClient.auth.signInWithPassword({email,password});
+    if(error){
+      authMessage.textContent='No pudimos iniciar sesión. Revisá el correo y la contraseña o contactá al equipo del curso.';
+      loginSubmit.disabled=false;
+      loginSubmit.textContent='Ingresar';
+      return;
+    }
+    loginForm.reset();
+    authMessage.textContent='Acceso confirmado.';
+    authMessage.classList.add('success');
+    loginSubmit.disabled=false;
+    loginSubmit.textContent='Ingresar';
+  });
+  logoutButton.addEventListener('click',async()=>{
+    const {error}=await authClient.auth.signOut();
+    if(error) authMessage.textContent='No pudimos cerrar la sesión. Intentá de nuevo.';
+  });
+}
+
 const modules=[
  {id:'m1',title:'Módulo de ejemplo 1',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 1','Video de clase · duración a definir'],['video','Clase de ejemplo 2','Video de clase · duración a definir'],['doc','Documento de ejemplo','PDF o diapositivas']]},
  {id:'m2',title:'Módulo de ejemplo 2',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 3','Video de clase · duración a definir'],['doc','Material de consulta','PDF o diapositivas']]},
