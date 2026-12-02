@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b28"><title>Aula Foguista · Vista de muestra</title>
 <style>
-:root{--bg:#101b28;--panel:#172733;--panel2:#1c303d;--line:#2b4050;--text:#edf3f6;--muted:#aab9c5;--soft:#8195a4;--accent:#efa849;--green:#67c5a2;--blue:#86c9d3}*{box-sizing:border-box}body{margin:0;background:#e8edf0;color:var(--text);font:16px/1.5 Arial,sans-serif}.app{max-width:1500px;min-height:100vh;margin:auto;background:var(--bg);display:grid;grid-template-columns:255px 1fr;box-shadow:0 10px 50px #0e1b2920}.sidebar{background:#121f2b;border-right:1px solid var(--line);padding:26px 16px}.brand{font-weight:800;letter-spacing:.13em;font-size:19px;margin:0 10px 2px}.brand-sub{margin:0 10px 30px;color:#91a4b2;font-size:12px;letter-spacing:.12em}.side-label{margin:22px 10px 8px;color:#8296a4;text-transform:uppercase;font-size:12px;letter-spacing:.12em}.nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#c2cdd4;text-align:left;border-radius:9px;padding:11px 12px;margin:3px 0;font:inherit;font-size:14px;cursor:pointer}.nav:hover,.nav.active{background:#243847;color:white}.nav .num{margin-left:auto;color:#91a4b2;font-size:12px}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#adbdc7}.crumb{font-size:13px;color:#95a8b4}.sample-chip{border:1px solid #69502f;background:#382f22;color:#f4c77e;padding:6px 11px;border-radius:99px;font-size:12px}.content{max-width:1080px;padding:35px 42px 70px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:bold}.title{font-size:32px;line-height:1.2;margin:7px 0;letter-spacing:-.025em}.desc{color:var(--muted);margin:0 0 24px}.welcome{padding:27px;border-radius:16px;background:linear-gradient(120deg,#203543,#26352f);border:1px solid #344957;margin:18px 0 28px}.welcome h2{font-size:24px;margin:5px 0}.welcome p{color:#bfccd3;margin:0 0 18px}.button{border:0;border-radius:9px;background:var(--accent);color:#17232c;font-weight:bold;padding:11px 16px;font-size:14px;cursor:pointer}.button:hover{filter:brightness(1.06)}.section-title{font-size:20px;margin:27px 0 12px}.course-card{display:flex;align-items:center;gap:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:12px 0}.course-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:13px;background:#344934;color:#c1e1be;font-size:26px;flex:none}.course-info{flex:1}.course-info h3{margin:0 0 4px;font-size:18px}.course-info p{margin:0;color:var(--muted);font-size:14px}.course-info small{display:block;color:var(--soft);margin-top:7px;font-size:13px}.search{width:min(100%,380px);height:44px;background:#172733;color:var(--text);border:1px solid #38505e;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;outline:none}.search:focus{border-color:var(--accent)}.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.module{border:1px solid var(--line);border-radius:13px;background:#14232e;margin:12px 0;overflow:hidden}.module-head{width:100%;display:flex;align-items:center;gap:12px;padding:15px 17px;background:#192b37;color:var(--text);border:0;text-align:left;font:inherit;cursor:pointer}.module-head:hover{background:#203541}.module-symbol{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:#293e4b;color:var(--accent);font-weight:bold}.module-title{flex:1}.module-title b{display:block;font-size:15px}.module-title small{color:var(--muted);font-size:13px}.chev{font-size:18px;color:#a9bac5;transition:transform .15s}.module.open .chev{transform:rotate(90deg)}.lessons{display:none;padding:5px 12px 12px}.module.open .lessons{display:block}.lesson{width:100%;display:flex;align-items:center;gap:13px;background:transparent;border:0;border-top:1px solid #283c49;color:var(--text);padding:13px 9px;text-align:left;font:inherit;cursor:pointer}.lesson:hover{background:#1d303d}.lesson-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#2b414e;color:var(--accent);flex:none}.lesson.doc .lesson-icon{color:var(--blue)}.lesson span.label{flex:1}.lesson b{display:block;font-size:14px}.lesson small{display:block;color:var(--muted);font-size:13px}.lesson .more{color:#9aadb9;font-size:18px}.note{margin-top:22px;padding:13px 15px;border-radius:10px;background:#172733;color:#aab9c5;font-size:13px}.empty{display:none;color:var(--muted);padding:20px;text-align:center}.video-modal{position:fixed;inset:0;background:#07111acc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.video-modal.show{display:flex}.dialog{width:min(820px,100%);background:#13222e;border:1px solid #395061;border-radius:15px;overflow:hidden;box-shadow:0 30px 90px #0009}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid #2d414f}.dialog-title{font-size:16px;font-weight:bold}.dialog-title small{display:block;font-size:13px;color:var(--muted);font-weight:normal}.close{border:0;background:#263a47;color:white;border-radius:8px;width:36px;height:36px;font-size:22px;cursor:pointer}.player{aspect-ratio:16/9;background:#05090c;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;max-width:480px;padding:24px;color:#dce5ea}.placeholder .playmark{font-size:50px;color:var(--accent)}.placeholder p{color:#aab9c5;font-size:14px}.dialog-foot{padding:12px 18px;color:#aab9c5;font-size:13px}.mobile-menu{display:none;border:0;background:transparent;color:#fff;font:inherit;font-size:20px;padding:0 8px 0 0;cursor:pointer}.sidebar-backdrop{display:none}
+:root{--bg:#101b28;--panel:#172733;--panel2:#1c303d;--line:#2b4050;--text:#edf3f6;--muted:#aab9c5;--soft:#8195a4;--accent:#efa849;--green:#67c5a2;--blue:#86c9d3}*{box-sizing:border-box}body{margin:0;background:#e8edf0;color:var(--text);font:16px/1.5 Arial,sans-serif}.app{max-width:1500px;min-height:100vh;margin:auto;background:var(--bg);display:grid;grid-template-columns:255px 1fr;box-shadow:0 10px 50px #0e1b2920}.sidebar{background:#121f2b;border-right:1px solid var(--line);padding:26px 16px}.brand{font-weight:800;letter-spacing:.13em;font-size:19px;margin:0 10px 2px}.brand-sub{margin:0 10px 30px;color:#91a4b2;font-size:12px;letter-spacing:.12em}.side-label{margin:22px 10px 8px;color:#8296a4;text-transform:uppercase;font-size:12px;letter-spacing:.12em}.nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#c2cdd4;text-align:left;border-radius:9px;padding:11px 12px;margin:3px 0;font:inherit;font-size:14px;cursor:pointer}.nav:hover,.nav.active{background:#243847;color:white}.nav .num{margin-left:auto;color:#91a4b2;font-size:12px}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#adbdc7}.crumb{font-size:13px;color:#95a8b4}.sample-chip{border:1px solid #69502f;background:#382f22;color:#f4c77e;padding:6px 11px;border-radius:99px;font-size:12px}.content{max-width:1080px;padding:35px 42px 70px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:bold}.title{font-size:32px;line-height:1.2;margin:7px 0;letter-spacing:-.025em}.desc{color:var(--muted);margin:0 0 24px}.welcome{padding:27px;border-radius:16px;background:linear-gradient(120deg,#203543,#26352f);border:1px solid #344957;margin:18px 0 28px}.welcome h2{font-size:24px;margin:5px 0}.welcome p{color:#bfccd3;margin:0 0 18px}.button{border:0;border-radius:9px;background:var(--accent);color:#17232c;font-weight:bold;padding:11px 16px;font-size:14px;cursor:pointer}.button:hover{filter:brightness(1.06)}.section-title{font-size:20px;margin:27px 0 12px}.course-card{display:flex;align-items:center;gap:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:12px 0}.course-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:13px;background:#344934;color:#c1e1be;font-size:26px;flex:none}.course-info{flex:1}.course-info h3{margin:0 0 4px;font-size:18px}.course-info p{margin:0;color:var(--muted);font-size:14px}.course-info small{display:block;color:var(--soft);margin-top:7px;font-size:13px}.search{width:min(100%,380px);height:44px;background:#172733;color:var(--text);border:1px solid #38505e;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;outline:none}.search:focus{border-color:var(--accent)}.row{display:flex;justify-content:space-between;gap:14px;align-items:center}.module{border:1px solid var(--line);border-radius:13px;background:#14232e;margin:12px 0;overflow:hidden}.module-head{width:100%;display:flex;align-items:center;gap:12px;padding:15px 17px;background:#192b37;color:var(--text);border:0;text-align:left;font:inherit;cursor:pointer}.module-head:hover{background:#203541}.module-symbol{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:#293e4b;color:var(--accent);font-weight:bold}.module-title{flex:1}.module-title b{display:block;font-size:15px}.module-title small{color:var(--muted);font-size:13px}.chev{font-size:18px;color:#a9bac5;transition:transform .15s}.module.open .chev{transform:rotate(90deg)}.lessons{display:none;padding:5px 12px 12px}.module.open .lessons{display:block}.lesson{width:100%;display:flex;align-items:center;gap:13px;background:transparent;border:0;border-top:1px solid #283c49;color:var(--text);padding:13px 9px;text-align:left;font:inherit;cursor:pointer}.lesson:hover{background:#1d303d}.lesson-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#2b414e;color:var(--accent);flex:none}.lesson.doc .lesson-icon{color:var(--blue)}.lesson span.label{flex:1}.lesson b{display:block;font-size:14px}.lesson small{display:block;color:var(--muted);font-size:13px}.lesson .more{color:#9aadb9;font-size:18px}.note{margin-top:22px;padding:13px 15px;border-radius:10px;background:#172733;color:#aab9c5;font-size:13px}.empty{display:none;color:var(--muted);padding:20px;text-align:center}.video-modal{position:fixed;inset:0;background:#07111acc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.video-modal.show{display:flex}.dialog{width:min(820px,100%);background:#13222e;border:1px solid #395061;border-radius:15px;overflow:hidden;box-shadow:0 30px 90px #0009}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid #2d414f}.dialog-title{font-size:16px;font-weight:bold}.dialog-title small{display:block;font-size:13px;color:var(--muted);font-weight:normal}.close{border:0;background:#263a47;color:white;border-radius:8px;width:36px;height:36px;font-size:22px;cursor:pointer}.player{aspect-ratio:16/9;background:#05090c;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;max-width:480px;padding:24px;color:#dce5ea}.placeholder .playmark{font-size:50px;color:var(--accent)}.placeholder p{color:#aab9c5;font-size:14px}.dialog-foot{padding:12px 18px;color:#aab9c5;font-size:13px}.upload-dialog{max-height:90vh;overflow:auto}.upload-form{padding:17px 20px 20px;display:grid;gap:12px}.upload-form label{display:grid;gap:5px;color:#dbe5eb;font-size:13px;font-weight:bold}.upload-textarea{height:76px;padding:10px 12px;resize:vertical}.upload-file{height:auto;padding:9px}.upload-hint,.upload-status{margin:0;color:#aab9c5;font-size:13px}.upload-form progress{width:100%;height:12px;accent-color:var(--green)}.upload-actions{display:flex;gap:10px;align-items:center}.upload-actions .close{width:auto;padding:0 14px;font-size:14px}.upload-form button:disabled{opacity:.55;cursor:wait}.mobile-menu{display:none;border:0;background:transparent;color:#fff;font:inherit;font-size:20px;padding:0 8px 0 0;cursor:pointer}.sidebar-backdrop{display:none}
 @media(max-width:780px){.app{display:block}.sidebar{display:none}.sidebar.mobile-open{display:block;position:fixed;z-index:30;left:0;top:0;bottom:0;width:270px;overflow-y:auto;box-shadow:12px 0 35px #0007}.sidebar-backdrop.show{display:block;position:fixed;inset:0;background:#07111a99;z-index:25}.topbar{height:58px;padding:0 17px}.mobile-menu{display:inline-block;margin-right:10px;color:white}.content{padding:25px 18px 55px}.title{font-size:27px}.row{align-items:stretch;flex-direction:column}.course-card{align-items:flex-start;flex-wrap:wrap}.course-info{min-width:calc(100% - 85px)}.course-card .button{margin-left:80px}.module-head{padding:13px}.video-modal{padding:10px}.dialog{width:100%}.dialog-head{padding:11px 13px}.player{aspect-ratio:16/10}.welcome{padding:20px}}
 
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#213948 0%,#101b28 58%);color:var(--text)}
@@ -72,12 +72,13 @@
 <div class="app" id="classroomApp" hidden>
 <div class="sidebar-backdrop" id="navBackdrop"></div>
 <aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div class="side-label">Curso de Foguista</div><div id="moduleNavigation"></div><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
-<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><div class="top-actions"><span class="sample-chip">Vista de diseño · contenido de ejemplo</span><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
+<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><div class="top-actions"><button class="button" id="adminUploadButton" type="button" hidden>Subir videos</button><span class="sample-chip">Vista de diseño · contenido de ejemplo</span><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
 <div class="content">
 <section class="page active" id="course"><p class="crumb">CURSO DE FOGUISTA</p><span class="eyebrow">Curso de Foguista</span><div class="row"><div><h1 class="title">Programa del curso</h1><p class="desc">Este espacio reúne las clases grabadas y los materiales del curso para consultarlos desde un solo lugar.</p></div><input class="search" id="search" type="search" placeholder="Buscar una clase o documento…" aria-label="Buscar clases y materiales"></div><div class="note" style="margin:0 0 18px">Los títulos de estos módulos son provisionales. Después los cambiamos por el programa real.</div><div id="moduleList"></div><div class="empty" id="empty">No encontré materiales con esa búsqueda.</div></section>
 <section class="page" id="help"><span class="eyebrow">Ayuda</span><h1 class="title">Cómo usar el aula</h1><p class="desc">Una guía breve para quienes ingresen al curso.</p><article class="course-card"><div class="course-icon">1</div><div class="course-info"><h3>Abre un módulo</h3><p>Elige el tema que quieras estudiar en el menú o en la lista del curso.</p></div></article><article class="course-card"><div class="course-icon">2</div><div class="course-info"><h3>Selecciona una clase</h3><p>Los videos se abrirán en un reproductor dentro del aula. Los documentos se mostrarán en su propia ventana.</p></div></article><article class="course-card"><div class="course-icon">3</div><div class="course-info"><h3>Continúa a tu ritmo</h3><p>Podrás volver al listado y abrir otro recurso cuando quieras.</p></div></article></section>
 </div></main></div>
 <div class="video-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><div class="dialog-head"><div class="dialog-title" id="modalTitle">Recurso<span></span></div><button class="close" aria-label="Cerrar ventana">×</button></div><div class="player" id="player"></div><div class="dialog-foot" id="dialogFoot">Reproductor de muestra</div></div></div>
+<div class="video-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle"><div class="dialog upload-dialog"><div class="dialog-head"><div class="dialog-title" id="uploadTitle">Cargar video al aula<small>El video se guardará en la biblioteca privada.</small></div><button class="close" id="closeUpload" type="button" aria-label="Cerrar ventana">×</button></div><form id="uploadForm" class="upload-form"><label>Título de la clase<input class="auth-input" id="uploadTitleInput" required maxlength="180" placeholder="Ej.: Combustión y controles"></label><label>Módulo<input class="auth-input" id="uploadModule" required maxlength="160" placeholder="Ej.: Fundamentos del oficio"></label><label>Descripción del módulo<input class="auth-input" id="uploadModuleDescription" maxlength="500" placeholder="Opcional"></label><label>Descripción de la clase<textarea class="auth-input upload-textarea" id="uploadDescription" maxlength="1000" placeholder="Opcional"></textarea></label><label>Orden del módulo<input class="auth-input" id="uploadModuleOrder" type="number" min="0" value="0"></label><label>Archivo de video<input class="auth-input upload-file" id="uploadFile" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" required></label><p class="upload-hint">La carga se realiza directamente a R2 por partes y puede tardar según el tamaño del archivo y tu conexión. No cierres esta ventana hasta que finalice.</p><progress id="uploadProgress" max="100" value="0"></progress><p class="upload-status" id="uploadStatus" role="status">Elige un video para comenzar.</p><div class="upload-actions"><button class="button" id="startUpload" type="submit">Iniciar carga</button><button class="close" id="cancelUpload" type="button">Cancelar</button></div></form></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://oehhvayedbftlabisyam.supabase.co';
@@ -90,6 +91,14 @@ const loginForm=document.getElementById('loginForm');
 const authMessage=document.getElementById('authMessage');
 const loginSubmit=document.getElementById('loginSubmit');
 const logoutButton=document.getElementById('logoutButton');
+const adminUploadButton=document.getElementById('adminUploadButton');
+const uploadModal=document.getElementById('uploadModal');
+const uploadForm=document.getElementById('uploadForm');
+const uploadStatus=document.getElementById('uploadStatus');
+const uploadProgress=document.getElementById('uploadProgress');
+const startUpload=document.getElementById('startUpload');
+const cancelUpload=document.getElementById('cancelUpload');
+let activeUploadController=null;
 const passwordResetForm=document.getElementById('passwordResetForm');
 const resetMessage=document.getElementById('resetMessage');
 const showPasswordReset=document.getElementById('showPasswordReset');
@@ -102,6 +111,7 @@ function setSignedIn(session){
   const signedIn=Boolean(session&&session.user);
   authScreen.hidden=signedIn;
   classroomApp.hidden=!signedIn;
+  if(!signedIn&&adminUploadButton)adminUploadButton.hidden=true;
 }
 let accessCheckInProgress=false;
 async function activateSession(session){
@@ -118,6 +128,7 @@ async function activateSession(session){
     }
     authMessage.textContent='';
     setSignedIn(session);
+    await checkUploadAdmin();
     await loadCourseMaterials();
   }catch(error){
     setSignedIn(null);
@@ -262,6 +273,85 @@ async function loadCourseMaterials(){
  modules=[...grouped.values()];
  renderModules(document.getElementById('search').value);renderModuleNavigation();
 }
+async function checkUploadAdmin(){
+ if(!authClient||!adminUploadButton)return;
+ adminUploadButton.hidden=true;
+ try{
+  const {data,error}=await authClient.functions.invoke('r2-upload',{body:{action:'authorize'}});
+  if(!error&&data?.isAdmin)adminUploadButton.hidden=false;
+ }catch(error){console.warn('No se pudo consultar el permiso de carga.',error)}
+}
+function setUploadOpen(open){
+ uploadModal.classList.toggle('show',open);
+ if(open){uploadStatus.textContent='Elige un video para comenzar.';uploadProgress.value=0}
+ else if(!activeUploadController)uploadForm.reset();
+}
+adminUploadButton.addEventListener('click',()=>setUploadOpen(true));
+document.getElementById('closeUpload').addEventListener('click',()=>setUploadOpen(false));
+document.getElementById('cancelUpload').addEventListener('click',()=>{
+ if(activeUploadController){activeUploadController.abort();uploadStatus.textContent='Cancelando la carga…'}
+ else setUploadOpen(false);
+});
+uploadModal.addEventListener('click',event=>{if(event.target===uploadModal&&!activeUploadController)setUploadOpen(false)});
+uploadForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!authClient||activeUploadController)return;
+ const file=document.getElementById('uploadFile').files?.[0];
+ if(!file){uploadStatus.textContent='Selecciona un archivo de video.';return}
+ const title=document.getElementById('uploadTitleInput').value.trim();
+ const moduleTitle=document.getElementById('uploadModule').value.trim();
+ const contentType=file.type.startsWith('video/')?file.type:'video/mp4';
+ const controller=new AbortController();
+ activeUploadController=controller;
+ startUpload.disabled=true;cancelUpload.disabled=false;
+ uploadProgress.value=0;
+ uploadStatus.textContent='Preparando la carga segura…';
+ let upload=null;
+ try{
+  const {data:initData,error:initError}=await authClient.functions.invoke('r2-upload',{body:{
+   action:'initiate',fileName:file.name,contentType,fileSize:file.size,title,
+   description:document.getElementById('uploadDescription').value.trim(),
+   moduleTitle,moduleDescription:document.getElementById('uploadModuleDescription').value.trim(),
+   moduleOrder:Number(document.getElementById('uploadModuleOrder').value)||0,position:0
+  }});
+  if(initError||!initData?.uploadId)throw new Error(initData?.error||'No se pudo iniciar la carga.');
+  upload=initData;
+  const parts=[];
+  for(let partNumber=1;partNumber<=upload.partCount;partNumber++){
+   if(controller.signal.aborted)throw new Error('Carga cancelada.');
+   const start=(partNumber-1)*upload.partSize,end=Math.min(start+upload.partSize,file.size);
+   const {data:signed,error:signedError}=await authClient.functions.invoke('r2-upload',{body:{
+    action:'sign-part',objectKey:upload.objectKey,uploadId:upload.uploadId,partNumber
+   }});
+   if(signedError||!signed?.uploadUrl)throw new Error(signed?.error||'No se pudo preparar una parte del video.');
+   const response=await fetch(signed.uploadUrl,{method:'PUT',body:file.slice(start,end),signal:controller.signal});
+   if(!response.ok)throw new Error('R2 rechazó una parte del archivo. Revisa la conexión e inténtalo de nuevo.');
+   const etag=response.headers.get('ETag')||response.headers.get('etag');
+   if(!etag)throw new Error('R2 no devolvió el identificador de una parte; revisa la configuración CORS del bucket.');
+   parts.push({partNumber,etag});
+   uploadProgress.value=Math.round(partNumber/upload.partCount*100);
+   uploadStatus.textContent='Subiendo parte '+partNumber+' de '+upload.partCount+' · '+uploadProgress.value+'%';
+  }
+  if(controller.signal.aborted)throw new Error('Carga cancelada.');
+  uploadStatus.textContent='Finalizando y registrando el video en el aula…';
+  const {data:done,error:doneError}=await authClient.functions.invoke('r2-upload',{body:{
+   action:'complete',objectKey:upload.objectKey,uploadId:upload.uploadId,parts,metadata:initData.metadata
+  }});
+  if(doneError||!done?.ok)throw new Error(done?.error||'No se pudo registrar el video en el aula.');
+  uploadStatus.textContent='Video cargado y añadido a la biblioteca.';
+  uploadProgress.value=100;
+  await loadCourseMaterials();
+  startUpload.textContent='Cargado';
+  setTimeout(()=>{setUploadOpen(false);startUpload.textContent='Iniciar carga'},1200);
+ }catch(error){
+  if(upload?.uploadId&&upload?.objectKey){
+   try{await authClient.functions.invoke('r2-upload',{body:{action:'abort',objectKey:upload.objectKey,uploadId:upload.uploadId}})}catch(_){}
+  }
+  uploadStatus.textContent=error?.name==='AbortError'||controller.signal.aborted?'Carga cancelada. El archivo incompleto se descartará.':(error?.message||'No pudimos cargar el video.');
+ }finally{
+  activeUploadController=null;startUpload.disabled=false;cancelUpload.disabled=false;
+ }
+});
 function renderModules(filter=''){moduleList.innerHTML='';let visible=0;for(const m of modules){const items=m.items.filter(x=>(m.title+' '+m.sub+' '+x[1]+' '+x[2]).toLowerCase().includes(filter.toLowerCase()));if(!items.length)continue;visible++;const sec=document.createElement('section');sec.className='module';sec.id='section-'+m.id;const head=document.createElement('button');head.className='module-head';head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','lessons-'+m.id);head.innerHTML='<span class="module-symbol">▤</span><span class="module-title"><b>'+m.title+'</b><small>'+m.sub+'</small></span><span class="chev">›</span>';head.addEventListener('click',()=>{const isOpen=sec.classList.toggle('open');head.setAttribute('aria-expanded',String(isOpen))});const list=document.createElement('div');list.className='lessons';list.id='lessons-'+m.id;for(const it of items){const row=document.createElement('button');row.className='lesson '+(it[0]==='doc'?'doc':'');row.dataset.title=it[1];row.dataset.kind=it[0];row.innerHTML='<span class="lesson-icon">'+(it[0]==='doc'?'▤':'▶')+'</span><span class="label"><b>'+it[1]+'</b><small>'+it[2]+'</small></span><span class="more">'+(it[0]==='doc'?'↗':'›')+'</span>';row.dataset.storagePath=it[3]||'';row.dataset.bunnyVideoId=it[4]||'';row.addEventListener('click',()=>openResource(it[1],it[0],row.dataset.storagePath,row.dataset.bunnyVideoId));list.append(row)}sec.append(head,list);moduleList.append(sec)}document.getElementById('empty').style.display=visible?'none':'block'}
 function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
