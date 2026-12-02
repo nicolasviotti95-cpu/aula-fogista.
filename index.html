@@ -71,7 +71,7 @@
 </div>
 <div class="app" id="classroomApp" hidden>
 <div class="sidebar-backdrop" id="navBackdrop"></div>
-<aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div class="side-label">Curso de Foguista</div><button class="nav module-link" data-module="all">◈ <span>Todos los módulos</span></button><button class="nav module-link" data-module="m1">▸ <span>Módulo de ejemplo 1</span></button><button class="nav module-link" data-module="m2">▸ <span>Módulo de ejemplo 2</span></button><button class="nav module-link" data-module="m3">▸ <span>Módulo de ejemplo 3</span></button><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
+<aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div class="side-label">Curso de Foguista</div><div id="moduleNavigation"></div><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
 <main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb">Curso de Foguista</span></div><div class="top-actions"><span class="sample-chip">Vista de diseño · contenido de ejemplo</span><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
 <div class="content">
 <section class="page active" id="course"><p class="crumb">CURSO DE FOGUISTA</p><span class="eyebrow">Curso de Foguista</span><div class="row"><div><h1 class="title">Programa del curso</h1><p class="desc">Este espacio reúne las clases grabadas y los materiales del curso para consultarlos desde un solo lugar.</p></div><input class="search" id="search" type="search" placeholder="Buscar una clase o documento…" aria-label="Buscar clases y materiales"></div><div class="note" style="margin:0 0 18px">Los títulos de estos módulos son provisionales. Después los cambiamos por el programa real.</div><div id="moduleList"></div><div class="empty" id="empty">No encontré materiales con esa búsqueda.</div></section>
@@ -82,6 +82,8 @@
 <script>
 const SUPABASE_URL='https://oehhvayedbftlabisyam.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-YaZ12VpvBWGyLEpqH07JA_6A_8tJkf';
+const PRIVATE_BUCKET='foguista-materiales';
+let authClient=null;
 const authScreen=document.getElementById('authScreen');
 const classroomApp=document.getElementById('classroomApp');
 const loginForm=document.getElementById('loginForm');
@@ -120,19 +122,20 @@ function showPasswordSetup(){
 if(!window.supabase){
   authMessage.textContent='No se pudo cargar el acceso. Recargá la página e intentá de nuevo.';
 }else{
-  const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
   if(passwordSetupFlow) showPasswordSetup();
   authClient.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&/type=invite/i.test(window.location.hash))){
       showPasswordSetup();
     }else if(!passwordSetupFlow){
       setSignedIn(session);
+      if(session?.user) loadCourseMaterials();
     }
   });
   authClient.auth.getSession().then(({data,error})=>{
     if(error) authMessage.textContent='No pudimos comprobar el acceso. Recargá e intentá de nuevo.';
     if(passwordSetupFlow) showPasswordSetup();
-    else setSignedIn(data?.session||null);
+    else { setSignedIn(data?.session||null); if(data?.session) loadCourseMaterials(); }
   });
   loginForm.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -210,20 +213,50 @@ if(!window.supabase){
     if(error) authMessage.textContent='No pudimos cerrar la sesión. Intentá de nuevo.';
   });
 }
-const modules=[
+const sampleModules=[
  {id:'m1',title:'Módulo de ejemplo 1',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 1','Video de clase · duración a definir'],['video','Clase de ejemplo 2','Video de clase · duración a definir'],['doc','Documento de ejemplo','PDF o diapositivas']]},
  {id:'m2',title:'Módulo de ejemplo 2',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase de ejemplo 3','Video de clase · duración a definir'],['doc','Material de consulta','PDF o diapositivas']]},
  {id:'m3',title:'Módulo de ejemplo 3',sub:'Título provisional · se reemplazará con el programa',items:[['video','Clase grabada de ejemplo','Video de clase · duración a definir'],['doc','Ficha de ejemplo','Documento descargable']]}
 ];
+let modules=sampleModules;
 const moduleList=document.getElementById('moduleList');
-function renderModules(filter=''){moduleList.innerHTML='';let visible=0;for(const m of modules){const items=m.items.filter(x=>(m.title+' '+m.sub+' '+x[1]+' '+x[2]).toLowerCase().includes(filter.toLowerCase()));if(!items.length)continue;visible++;const sec=document.createElement('section');sec.className='module';sec.id='section-'+m.id;const head=document.createElement('button');head.className='module-head';head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','lessons-'+m.id);head.innerHTML='<span class="module-symbol">▤</span><span class="module-title"><b>'+m.title+'</b><small>'+m.sub+'</small></span><span class="chev">›</span>';head.addEventListener('click',()=>{const isOpen=sec.classList.toggle('open');head.setAttribute('aria-expanded',String(isOpen))});const list=document.createElement('div');list.className='lessons';list.id='lessons-'+m.id;for(const it of items){const row=document.createElement('button');row.className='lesson '+(it[0]==='doc'?'doc':'');row.dataset.title=it[1];row.dataset.kind=it[0];row.innerHTML='<span class="lesson-icon">'+(it[0]==='doc'?'▤':'▶')+'</span><span class="label"><b>'+it[1]+'</b><small>'+it[2]+'</small></span><span class="more">'+(it[0]==='doc'?'↗':'›')+'</span>';row.addEventListener('click',()=>openResource(it[1],it[0]));list.append(row)}sec.append(head,list);moduleList.append(sec)}document.getElementById('empty').style.display=visible?'none':'block'}
+function renderModuleNavigation(){
+ const nav=document.getElementById('moduleNavigation');
+ if(!nav)return;
+ nav.replaceChildren();
+ const all=document.createElement('button');all.className='nav module-link';all.dataset.module='all';all.innerHTML='◈ <span>Todos los módulos</span>';nav.append(all);
+ for(const m of modules){const button=document.createElement('button');button.className='nav module-link';button.dataset.module=m.id;button.innerHTML='▸ <span></span>';button.querySelector('span').textContent=m.title;nav.append(button)}
+ nav.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
+}
+async function loadCourseMaterials(){
+ if(!authClient)return;
+ const {data,error}=await authClient.from('course_materials').select('module_key,module_title,module_description,module_order,title,description,kind,storage_path,position').eq('active',true).order('module_order',{ascending:true}).order('position',{ascending:true});
+ if(error){console.warn('No se pudo cargar el catálogo privado del curso.',error);return}
+ if(!data?.length){modules=sampleModules;renderModules(document.getElementById('search').value);renderModuleNavigation();return}
+ const grouped=new Map();
+ for(const item of data){if(!grouped.has(item.module_key))grouped.set(item.module_key,{id:item.module_key,title:item.module_title,sub:item.module_description||'Clases y materiales',items:[]});grouped.get(item.module_key).items.push([item.kind,item.title,item.description,item.storage_path])}
+ modules=[...grouped.values()];
+ renderModules(document.getElementById('search').value);renderModuleNavigation();
+}
+function renderModules(filter=''){moduleList.innerHTML='';let visible=0;for(const m of modules){const items=m.items.filter(x=>(m.title+' '+m.sub+' '+x[1]+' '+x[2]).toLowerCase().includes(filter.toLowerCase()));if(!items.length)continue;visible++;const sec=document.createElement('section');sec.className='module';sec.id='section-'+m.id;const head=document.createElement('button');head.className='module-head';head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','lessons-'+m.id);head.innerHTML='<span class="module-symbol">▤</span><span class="module-title"><b>'+m.title+'</b><small>'+m.sub+'</small></span><span class="chev">›</span>';head.addEventListener('click',()=>{const isOpen=sec.classList.toggle('open');head.setAttribute('aria-expanded',String(isOpen))});const list=document.createElement('div');list.className='lessons';list.id='lessons-'+m.id;for(const it of items){const row=document.createElement('button');row.className='lesson '+(it[0]==='doc'?'doc':'');row.dataset.title=it[1];row.dataset.kind=it[0];row.innerHTML='<span class="lesson-icon">'+(it[0]==='doc'?'▤':'▶')+'</span><span class="label"><b>'+it[1]+'</b><small>'+it[2]+'</small></span><span class="more">'+(it[0]==='doc'?'↗':'›')+'</span>';row.dataset.storagePath=it[3]||'';row.addEventListener('click',()=>openResource(it[1],it[0],row.dataset.storagePath));list.append(row)}sec.append(head,list);moduleList.append(sec)}document.getElementById('empty').style.display=visible?'none':'block'}
 function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
 document.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
 document.getElementById('search').addEventListener('input',e=>renderModules(e.target.value));
 const sidebar=document.querySelector('.sidebar'),menuToggle=document.getElementById('menuToggle'),navBackdrop=document.getElementById('navBackdrop');function closeMobileMenu(){sidebar.classList.remove('mobile-open');navBackdrop.classList.remove('show');menuToggle.setAttribute('aria-expanded','false')}menuToggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('mobile-open');navBackdrop.classList.toggle('show',open);menuToggle.setAttribute('aria-expanded',String(open))});navBackdrop.addEventListener('click',closeMobileMenu);document.querySelectorAll('.sidebar .nav').forEach(n=>n.addEventListener('click',()=>{if(window.matchMedia('(max-width:780px)').matches)closeMobileMenu()}));
-const modal=document.getElementById('modal'),player=document.getElementById('player');function openResource(title,kind){document.getElementById('modalTitle').innerHTML=title+'<small>'+(kind==='doc'?'Documento de muestra':'Clase grabada · reproductor integrado')+'</small>';player.replaceChildren();const box=document.createElement('div');box.className='placeholder';box.innerHTML=kind==='doc'?'<div class="playmark">▤</div><b>El documento se abrirá aquí</b><p>En la versión final, aquí se mostrará el PDF o la presentación.</p>':'<div class="playmark">▶</div><b>El video de la clase aparecerá aquí</b><p>En la versión final, el reproductor integrado mostrará el video dentro de esta ventana.</p>';player.append(box);document.getElementById('dialogFoot').textContent=kind==='doc'?'Documento de consulta · contenido de muestra.':'Video de clase · reproductor integrado de muestra.';modal.classList.add('show')}
-document.querySelector('.close').addEventListener('click',()=>modal.classList.remove('show'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('show')});renderModules();
+const modal=document.getElementById('modal'),player=document.getElementById('player');async function openResource(title,kind,path){
+ const titleBox=document.getElementById('modalTitle');titleBox.replaceChildren(document.createTextNode(title));const subtitle=document.createElement('small');subtitle.textContent=kind==='doc'?'Documento del curso':'Clase grabada';titleBox.append(subtitle);
+ player.replaceChildren();modal.classList.add('show');const foot=document.getElementById('dialogFoot');
+ if(!path){const box=document.createElement('div');box.className='placeholder';box.innerHTML=kind==='doc'?'<div class="playmark">▤</div><b>El documento se abrirá aquí</b><p>En la versión final, aquí se mostrará el PDF o la presentación.</p>':'<div class="playmark">▶</div><b>El video de la clase aparecerá aquí</b><p>En la versión final, el reproductor integrado mostrará el video dentro de esta ventana.</p>';player.append(box);foot.textContent='Contenido de ejemplo';return}
+ const loading=document.createElement('div');loading.className='placeholder';loading.textContent='Abriendo el material privado…';player.append(loading);
+ const {data,error}=await authClient.storage.from(PRIVATE_BUCKET).createSignedUrl(path,7200);
+ if(error||!data?.signedUrl){loading.textContent='No pudimos abrir este material. Verifica que el archivo exista y que la biblioteca esté configurada.';foot.textContent='Material privado';return}
+ player.replaceChildren();
+ if(kind==='video'){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=data.signedUrl;player.append(video)}
+ else{const frame=document.createElement('iframe');frame.title=title;frame.src=data.signedUrl;player.append(frame)}
+ foot.textContent='Archivo privado · el enlace temporal vence en 2 horas.'
+}
+document.querySelector('.close').addEventListener('click',()=>modal.classList.remove('show'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('show')});renderModules();renderModuleNavigation();
 </script></body></html>
 
 
