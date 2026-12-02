@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   }
 
   const authorization = req.headers.get("authorization") || "";
-  const accessToken = authorization.replace(/^Bearer\\s+/i, "");
+  const accessToken = authorization.replace(/^Bearer\s+/i, "");
   if (!accessToken || accessToken === authorization) {
     return json({ error: "Inicia sesión para reproducir el video." }, 401, origin);
   }
