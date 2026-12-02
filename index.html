@@ -103,6 +103,29 @@ function setSignedIn(session){
   authScreen.hidden=signedIn;
   classroomApp.hidden=!signedIn;
 }
+let accessCheckInProgress=false;
+async function activateSession(session){
+  if(!session?.user||!authClient||accessCheckInProgress)return;
+  accessCheckInProgress=true;
+  authMessage.textContent='Verificando tu acceso al curso…';
+  try{
+    const {data,error}=await authClient.from('course_access').select('email').maybeSingle();
+    if(error||!data){
+      await authClient.auth.signOut();
+      setSignedIn(null);
+      authMessage.textContent='Tu acceso al curso no está activo o venció. Contactá al equipo.';
+      return;
+    }
+    authMessage.textContent='';
+    setSignedIn(session);
+    await loadCourseMaterials();
+  }catch(error){
+    setSignedIn(null);
+    authMessage.textContent='No pudimos verificar tu acceso. Recargá e intentá de nuevo.';
+  }finally{
+    accessCheckInProgress=false;
+  }
+}
 function showLogin(){
   passwordSetupFlow=false;
   loginForm.hidden=false;
@@ -128,14 +151,15 @@ if(!window.supabase){
     if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&/type=invite/i.test(window.location.hash))){
       showPasswordSetup();
     }else if(!passwordSetupFlow){
-      setSignedIn(session);
-      if(session?.user) loadCourseMaterials();
+      if(session?.user) setTimeout(()=>activateSession(session),0);
+      else setSignedIn(null);
     }
   });
   authClient.auth.getSession().then(({data,error})=>{
     if(error) authMessage.textContent='No pudimos comprobar el acceso. Recargá e intentá de nuevo.';
     if(passwordSetupFlow) showPasswordSetup();
-    else { setSignedIn(data?.session||null); if(data?.session) loadCourseMaterials(); }
+    else if(data?.session) activateSession(data.session);
+    else setSignedIn(null);
   });
   loginForm.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -206,7 +230,7 @@ if(!window.supabase){
     saveButton.textContent='Guardar contraseña';
     passwordSetupFlow=false;
     history.replaceState({},document.title,window.location.pathname+window.location.search);
-    setSignedIn({user:data.user});
+    activateSession({user:data.user});
   });
   logoutButton.addEventListener('click',async()=>{
     const {error}=await authClient.auth.signOut();
