@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
     return json({ error: "No tienes permiso para abrir este video." }, 403, origin);
   }
 
-  const expires = Math.floor(Date.now() / 1000) + 60 * 60;
+  const expires = Math.floor(Date.now() / 1000) + 15 * 60;
   const tokenInput = new TextEncoder().encode(bunnyTokenKey + videoId + String(expires));
   const digest = await crypto.subtle.digest("SHA-256", tokenInput);
   const token = Array.from(new Uint8Array(digest))
