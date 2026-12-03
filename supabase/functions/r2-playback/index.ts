@@ -58,13 +58,14 @@ Deno.serve(async (req) => {
     return json({ error: "Falta conectar la biblioteca privada de videos." }, 503, origin);
   }
 
-  let body: { objectKey?: unknown };
+  let body: { objectKey?: unknown; kind?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Solicitud inválida." }, 400, origin);
   }
   const objectKey = typeof body.objectKey === "string" ? body.objectKey.trim() : "";
+  const kind = body.kind === "doc" ? "doc" : "video";
   if (!objectKey || objectKey.length > 1024 || objectKey.startsWith("/") || objectKey.includes("..")) {
     return json({ error: "Identificador de material inválido." }, 400, origin);
   }
@@ -90,12 +91,12 @@ Deno.serve(async (req) => {
   const { data: material, error: materialError } = await userClient
     .from("course_materials")
     .select("id")
-    .eq("kind", "video")
+    .eq("kind", kind)
     .eq("storage_path", objectKey)
     .eq("active", true)
     .maybeSingle();
   if (materialError || !material) {
-    return json({ error: "No tienes permiso para abrir este video." }, 403, origin);
+    return json({ error: "No tienes permiso para abrir este material." }, 403, origin);
   }
 
   try {
