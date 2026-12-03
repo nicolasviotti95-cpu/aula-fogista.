@@ -2,6 +2,7 @@ import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
+  DeleteObjectCommand,
   S3Client,
   UploadPartCommand,
 } from "npm:@aws-sdk/client-s3@3";
@@ -128,7 +129,10 @@ Deno.serve(async (req) => {
     const { data, error } = await adminClient.from("course_materials")
       .select("id,module_key,module_title,module_description,module_order,title,description,kind,storage_path,bunny_video_id,position,active")
       .order("module_order", { ascending: true }).order("position", { ascending: true });
-    if (error) return json({ error: "No se pudo cargar la lista de materiales." }, 502, origin);
+    if (error) {
+      console.error("No se pudo consultar course_materials.", error);
+      return json({ error: "No se pudo cargar la lista de materiales." }, 502, origin);
+    }
     return json({ materials: data ?? [] }, 200, origin);
   }
   if (action === "update-material") {
@@ -147,6 +151,37 @@ Deno.serve(async (req) => {
     }).eq("id", id).select("id").maybeSingle();
     if (error) return json({ error: "No se pudieron guardar los cambios." }, 502, origin);
     if (!data) return json({ error: "No encontramos ese material." }, 404, origin);
+    return json({ ok: true }, 200, origin);
+  }
+
+  if (action === "delete-material") {
+    const id = typeof body.id === "string" ? body.id : "";
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
+      return json({ error: "Identificador de material inválido." }, 400, origin);
+    }
+    const { data: material, error: lookupError } = await adminClient
+      .from("course_materials")
+      .select("id,storage_path,bunny_video_id")
+      .eq("id", id)
+      .maybeSingle();
+    if (lookupError) return json({ error: "No se pudo localizar el material." }, 502, origin);
+    if (!material) return json({ error: "No encontramos ese material." }, 404, origin);
+    const objectKey = typeof material.storage_path === "string" ? material.storage_path : "";
+    if (!(objectKey.startsWith("videos/") || objectKey.startsWith("documents/")) || objectKey.includes("..")) {
+      return json({ error: "Este material no tiene un archivo de R2 que se pueda eliminar desde el aula." }, 400, origin);
+    }
+    try {
+      await s3.send(new DeleteObjectCommand({ Bucket: bucketName, Key: objectKey }));
+    } catch (error) {
+      console.error("No se pudo eliminar el archivo de R2.", error);
+      return json({ error: "No se pudo eliminar el archivo privado. La ficha sigue en el aula." }, 502, origin);
+    }
+    const { data: deleted, error: deleteError } = await adminClient.from("course_materials")
+      .delete().eq("id", id).select("id").maybeSingle();
+    if (deleteError || !deleted) {
+      console.error("No se pudo eliminar la ficha de course_materials.", deleteError);
+      return json({ error: "No se pudo completar la eliminación del material." }, 502, origin);
+    }
     return json({ ok: true }, 200, origin);
   }
 
