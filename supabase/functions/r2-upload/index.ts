@@ -8,7 +8,7 @@ import {
 import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigins = new Set(["https://nicolasviotti95-cpu.github.io"]);
+const allowedOrigins = new Set(["https://nicolasviotti95-cpu.github.io", "https://aula.foguistauruguay.uy"]);
 const PART_SIZE = 64 * 1024 * 1024;
 const MAX_OBJECT_BYTES = 5 * 1024 * 1024 * 1024 * 1024;
 
