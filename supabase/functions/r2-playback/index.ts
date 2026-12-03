@@ -4,6 +4,7 @@ import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3";
 
 const allowedOrigins = new Set([
   "https://nicolasviotti95-cpu.github.io",
+    "https://aula.foguistauruguay.uy",
 ]);
 
 function corsHeaders(origin: string | null) {
