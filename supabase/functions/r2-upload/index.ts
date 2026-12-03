@@ -121,23 +121,55 @@ Deno.serve(async (req) => {
     endpoint: "https://" + accountId + ".r2.cloudflarestorage.com",
     credentials: { accessKeyId, secretAccessKey },
   });
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  if (action === "list-materials") {
+    const { data, error } = await adminClient.from("course_materials")
+      .select("id,module_key,module_title,module_description,module_order,title,description,kind,storage_path,bunny_video_id,position,active")
+      .order("module_order", { ascending: true }).order("position", { ascending: true });
+    if (error) return json({ error: "No se pudo cargar la lista de materiales." }, 502, origin);
+    return json({ materials: data ?? [] }, 200, origin);
+  }
+  if (action === "update-material") {
+    const id = typeof body.id === "string" ? body.id : "";
+    const title = typeof body.title === "string" ? body.title.trim().slice(0, 180) : "";
+    const moduleTitle = typeof body.moduleTitle === "string" ? body.moduleTitle.trim().slice(0, 160) : "";
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !moduleTitle || typeof body.active !== "boolean") {
+      return json({ error: "Revisa el título, el módulo y la visibilidad del material." }, 400, origin);
+    }
+    const { data, error } = await adminClient.from("course_materials").update({
+      module_key: moduleKey(moduleTitle), module_title: moduleTitle,
+      module_description: typeof body.moduleDescription === "string" ? body.moduleDescription.trim().slice(0, 500) : "",
+      module_order: integer(body.moduleOrder, 0), title,
+      description: typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "",
+      position: integer(body.position, 0), active: body.active,
+    }).eq("id", id).select("id").maybeSingle();
+    if (error) return json({ error: "No se pudieron guardar los cambios." }, 502, origin);
+    if (!data) return json({ error: "No encontramos ese material." }, 404, origin);
+    return json({ ok: true }, 200, origin);
+  }
 
   if (action === "initiate") {
     const fileName = typeof body.fileName === "string" ? safeFileName(body.fileName) : "";
     const contentType = typeof body.contentType === "string" ? body.contentType.slice(0, 120) : "";
+    const kind = body.kind === "doc" ? "doc" : "video";
     const fileSize = Number(body.fileSize);
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 180) : "";
     const description = typeof body.description === "string" ? body.description.trim().slice(0, 1000) : "";
     const moduleTitle = typeof body.moduleTitle === "string" ? body.moduleTitle.trim().slice(0, 160) : "";
     const moduleDescription = typeof body.moduleDescription === "string" ? body.moduleDescription.trim().slice(0, 500) : "";
-    if (!fileName || !title || !moduleTitle || !contentType.startsWith("video/") ||
+    const validFile = kind === "doc"
+      ? fileName.toLowerCase().endsWith(".pdf") && contentType === "application/pdf"
+      : contentType.startsWith("video/");
+    if (!fileName || !title || !moduleTitle || !validFile ||
       !Number.isFinite(fileSize) || fileSize <= 0 || fileSize > MAX_OBJECT_BYTES) {
-      return json({ error: "Revisa el título, el módulo y el archivo de video." }, 400, origin);
+      return json({ error: "Revisa el título, el módulo y el archivo." }, 400, origin);
     }
     const partCount = Math.ceil(fileSize / PART_SIZE);
     if (partCount > 10000) return json({ error: "El video supera el tamaño máximo admitido." }, 400, origin);
 
-    const objectKey = "videos/" + crypto.randomUUID() + "-" + fileName;
+    const objectKey = (kind === "doc" ? "documents/" : "videos/") + crypto.randomUUID() + "-" + fileName;
     try {
       const started = await s3.send(new CreateMultipartUploadCommand({
         Bucket: bucketName,
@@ -158,7 +190,7 @@ Deno.serve(async (req) => {
           title,
           description,
           position: integer(body.position, 0),
-          kind: "video",
+          kind,
           contentType,
         },
       }, 200, origin);
@@ -170,7 +202,7 @@ Deno.serve(async (req) => {
 
   const objectKey = typeof body.objectKey === "string" ? body.objectKey : "";
   const uploadId = typeof body.uploadId === "string" ? body.uploadId : "";
-  if (!objectKey.startsWith("videos/") || objectKey.includes("..") || !uploadId) {
+  if (!(objectKey.startsWith("videos/") || objectKey.startsWith("documents/")) || objectKey.includes("..") || !uploadId) {
     return json({ error: "Identificador de carga inválido." }, 400, origin);
   }
 
@@ -225,7 +257,10 @@ Deno.serve(async (req) => {
     const title = typeof metadata?.title === "string" ? metadata.title.trim().slice(0, 180) : "";
     const moduleTitle = typeof metadata?.module_title === "string" ? metadata.module_title.trim().slice(0, 160) : "";
     const contentType = typeof metadata?.contentType === "string" ? metadata.contentType : "";
-    if (!title || !moduleTitle || metadata?.kind !== "video" || !contentType.startsWith("video/")) {
+    const validMaterial = metadata?.kind === "video"
+      ? objectKey.startsWith("videos/") && contentType.startsWith("video/")
+      : metadata?.kind === "doc" && objectKey.startsWith("documents/") && contentType === "application/pdf";
+    if (!title || !moduleTitle || !validMaterial) {
       return json({ error: "Faltan datos del material para publicarlo en el aula." }, 400, origin);
     }
 
@@ -246,14 +281,14 @@ Deno.serve(async (req) => {
         module_order: integer(metadata.module_order, 0),
         title,
         description: typeof metadata.description === "string" ? metadata.description.slice(0, 1000) : "",
-        kind: "video",
+        kind: metadata.kind,
         storage_path: objectKey,
         position: integer(metadata.position, 0),
         active: true,
       });
       if (insertError) {
-        console.error("Video subido, pero no se pudo registrar en el catálogo.", insertError);
-        return json({ error: "El video quedó almacenado, pero falta registrarlo en el aula. Contacta al equipo." }, 502, origin);
+        console.error("Material subido, pero no se pudo registrar en el catálogo.", insertError);
+        return json({ error: "El material quedó almacenado, pero falta registrarlo en el aula. Contacta al equipo." }, 502, origin);
       }
       return json({ ok: true, title, objectKey }, 200, origin);
     } catch (error) {
