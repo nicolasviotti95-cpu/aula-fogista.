@@ -66,6 +66,13 @@
 .forum-reply-form{display:grid;gap:8px;margin:10px 0 0 18px}
 .forum-reply-toggle{border:0;background:transparent;color:var(--blue);padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
 .forum-empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #395061;border-radius:12px}
+.forum-post-tools{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.forum-tool-button{border:1px solid #395061;border-radius:7px;background:#1a2c38;color:#b9d9df;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer}
+.forum-tool-button:hover{border-color:var(--blue);color:#fff}
+.forum-tool-button.delete{color:#ffc5b9}
+.forum-edit-form{display:grid;gap:8px;margin:8px 0 12px;padding:12px;border:1px solid #395061;border-radius:9px;background:#12212c}
+.forum-edit-form .forum-input{min-height:40px}
+.forum-delete-note{margin:4px 0 10px;color:var(--soft);font-size:12px}
 n</style>
 </head>
 <body>
@@ -307,6 +314,7 @@ async function loadForumThreads(){
  const list=document.getElementById('forumList'),status=document.getElementById('forumLoadStatus');
  if(!list||!authClient)return;
  list.replaceChildren();status.textContent='Cargando preguntas…';status.classList.remove('error');
+ const {data:{session}}=await authClient.auth.getSession();
  const {data:threads,error}=await authClient.from('course_forum').select('id,parent_id,author_id,author_name,title,body,created_at').is('parent_id',null).order('created_at',{ascending:false});
  if(error){status.textContent='El foro todavía no está listo. Contactá al equipo del aula.';status.classList.add('error');return}
  if(!threads?.length){status.textContent='';const empty=document.createElement('div');empty.className='forum-empty';empty.textContent='Todavía no hay preguntas. Puedes iniciar la conversación.';list.append(empty);return}
@@ -316,11 +324,18 @@ async function loadForumThreads(){
  const byParent=new Map();for(const reply of replies||[]){if(!byParent.has(reply.parent_id))byParent.set(reply.parent_id,[]);byParent.get(reply.parent_id).push(reply)}
  status.textContent='';
  for(const item of threads){
+  const threadReplies=byParent.get(item.id)||[];
   const card=document.createElement('article');card.className='forum-card';
   const heading=document.createElement('h2');heading.textContent=item.title;card.append(heading);
   const meta=document.createElement('div');meta.className='forum-meta';meta.textContent=(item.author_name||'Participante')+' · '+new Date(item.created_at).toLocaleString('es-UY',{dateStyle:'medium',timeStyle:'short'});card.append(meta);
   const body=document.createElement('p');body.textContent=item.body;card.append(body);
-  for(const reply of byParent.get(item.id)||[]){const box=document.createElement('div');box.className='forum-reply';const who=document.createElement('strong');who.textContent=reply.author_name||'Participante';const text=document.createElement('p');text.textContent=reply.body;box.append(who,text);card.append(box)}
+  addForumPostControls(card,item,session,true,threadReplies.length>0);
+  for(const reply of threadReplies){
+   const box=document.createElement('div');box.className='forum-reply';
+   const who=document.createElement('strong');who.textContent=reply.author_name||'Participante';
+   const text=document.createElement('p');text.textContent=reply.body;box.append(who,text);
+   addForumPostControls(box,reply,session,false,false);card.append(box);
+  }
   const toggle=document.createElement('button');toggle.type='button';toggle.className='forum-reply-toggle';toggle.textContent='Responder';card.append(toggle);
   const form=document.createElement('form');form.className='forum-reply-form';form.hidden=true;
   const label=document.createElement('label');label.textContent='Tu respuesta';const input=document.createElement('textarea');input.className='forum-input';input.required=true;input.maxLength=3000;input.rows=3;input.placeholder='Escribe una respuesta';label.append(input);
@@ -329,6 +344,44 @@ async function loadForumThreads(){
   form.addEventListener('submit',async event=>{event.preventDefault();send.disabled=true;feedback.textContent='Publicando…';const {data:{session}}=await authClient.auth.getSession();const {error}=await authClient.from('course_forum').insert({parent_id:item.id,author_id:session.user.id,author_name:forumDisplayName(session.user),body:input.value.trim()});send.disabled=false;if(error){feedback.textContent='No se pudo publicar la respuesta. Intenta de nuevo.';feedback.classList.add('error');return}await loadForumThreads()});
   card.append(form);list.append(card);
  }
+}
+function addForumPostControls(container,item,session,isQuestion,hasReplies){
+ if(!session?.user||item.author_id!==session.user.id)return;
+ const tools=document.createElement('div');tools.className='forum-post-tools';
+ const edit=document.createElement('button');edit.type='button';edit.className='forum-tool-button';edit.textContent='Editar';
+ const remove=document.createElement('button');remove.type='button';remove.className='forum-tool-button delete';remove.textContent='Eliminar';
+ tools.append(edit);
+ if(!isQuestion||!hasReplies)tools.append(remove);
+ else{const note=document.createElement('small');note.className='forum-delete-note';note.textContent='Esta pregunta ya tiene respuestas. Puedes editarla, pero para borrarla consulta al docente.';tools.append(note)}
+ container.append(tools);
+ const form=document.createElement('form');form.className='forum-edit-form';form.hidden=true;
+ let titleInput=null;
+ if(isQuestion){titleInput=document.createElement('input');titleInput.className='forum-input';titleInput.maxLength=180;titleInput.required=true;titleInput.value=item.title||'';titleInput.setAttribute('aria-label','Título de la pregunta');form.append(titleInput)}
+ const bodyInput=document.createElement('textarea');bodyInput.className='forum-input';bodyInput.maxLength=3000;bodyInput.rows=3;bodyInput.required=true;bodyInput.value=item.body||'';bodyInput.setAttribute('aria-label',isQuestion?'Detalles de la pregunta':'Texto de la respuesta');form.append(bodyInput);
+ const actions=document.createElement('div');actions.className='forum-actions';
+ const save=document.createElement('button');save.type='submit';save.className='button';save.textContent='Guardar cambios';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='forum-tool-button';cancel.textContent='Cancelar';
+ const feedback=document.createElement('p');feedback.className='forum-status';feedback.setAttribute('role','status');
+ actions.append(save,cancel,feedback);form.append(actions);container.append(form);
+ edit.addEventListener('click',()=>{form.hidden=!form.hidden;tools.hidden=!form.hidden;if(!form.hidden)(titleInput||bodyInput).focus()});
+ cancel.addEventListener('click',()=>{form.hidden=true;tools.hidden=false;feedback.textContent=''});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();save.disabled=true;feedback.textContent='Guardando…';feedback.classList.remove('error');
+  const changes=isQuestion?{title:titleInput.value.trim(),body:bodyInput.value.trim()}:{body:bodyInput.value.trim()};
+  const {error}=await authClient.from('course_forum').update(changes).eq('id',item.id).eq('author_id',session.user.id);
+  save.disabled=false;
+  if(error){feedback.textContent='No se pudieron guardar los cambios.';feedback.classList.add('error');return}
+  await loadForumThreads();
+ });
+ if(!isQuestion||!hasReplies)remove.addEventListener('click',async()=>{
+  const prompt=isQuestion?'¿Eliminar esta pregunta? Solo se puede borrar si aún no tiene respuestas.':'¿Eliminar tu respuesta? Esta acción no se puede deshacer.';
+  if(!window.confirm(prompt))return;
+  remove.disabled=true;feedback.textContent='Eliminando…';
+  const {error}=await authClient.from('course_forum').delete().eq('id',item.id).eq('author_id',session.user.id);
+  remove.disabled=false;
+  if(error){feedback.textContent='No se pudo eliminar el mensaje.';feedback.classList.add('error');return}
+  await loadForumThreads();
+ });
 }
 function forumDisplayName(user){const meta=user.user_metadata||{};return meta.full_name||meta.name||meta.display_name||((user.email||'Participante').split('@')[0])}
 document.getElementById('forumForm').addEventListener('submit',async event=>{
