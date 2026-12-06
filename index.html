@@ -73,7 +73,8 @@
 .forum-edit-form{display:grid;gap:8px;margin:8px 0 12px;padding:12px;border:1px solid #395061;border-radius:9px;background:#12212c}
 .forum-edit-form .forum-input{min-height:40px}
 .forum-delete-note{margin:4px 0 10px;color:var(--soft);font-size:12px}
-n</style>
+.notification-wrap{position:relative;flex:none}.notification-button{position:relative;width:38px;height:38px;display:grid;place-items:center;border:1px solid #3a5260;border-radius:10px;background:transparent;color:#d7e1e7;cursor:pointer}.notification-button:hover,.notification-button[aria-expanded="true"]{background:#243847;color:white}.notification-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.notification-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:#17232c;font-size:11px;font-weight:bold;line-height:18px;text-align:center}.notification-panel{position:absolute;z-index:30;right:0;top:calc(100% + 10px);width:min(370px,calc(100vw - 28px));max-height:min(72vh,520px);display:flex;flex-direction:column;background:#14232e;border:1px solid #395061;border-radius:13px;box-shadow:0 18px 50px #0008;overflow:hidden;color:var(--text)}.notification-panel[hidden],.notification-button[hidden],.notification-badge[hidden]{display:none}.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}.notification-panel-head h2{font-size:16px;margin:0}.notification-panel-head button{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}.notification-list{overflow:auto;padding:6px}.notification-item{width:100%;display:block;text-align:left;border:0;border-radius:9px;background:transparent;padding:11px 12px;color:inherit;cursor:pointer}.notification-item:hover{background:#203541}.notification-item.unread{background:#1c303d}.notification-item strong{display:block;font-size:13px}.notification-item span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.notification-item time{display:block;color:var(--soft);font-size:11px;margin-top:5px}.notification-empty{padding:12px;color:var(--muted);font-size:13px;margin:0}
+</style>
 </head>
 <body>
 <div class="auth-screen" id="authScreen">
@@ -115,7 +116,7 @@ n</style>
 <div class="app" id="classroomApp" hidden>
 <div class="sidebar-backdrop" id="navBackdrop"></div>
 <aside class="sidebar"><h1 class="brand">FOGUISTA</h1><p class="brand-sub">AULA DE FORMACIÓN</p><div id="moduleNavigation"></div><div class="side-label">Comunidad</div><button class="nav" data-page="forum">✎ <span>Foro de preguntas</span></button><div class="side-label">Ayuda</div><button class="nav" data-page="help">? <span>Cómo usar el aula</span></button></aside>
-<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb" class="visually-hidden">Curso de Foguista</span><div class="partner-logos" aria-label="Instituciones vinculadas al curso"><img class="utu-logo" src="https://www.utu.edu.uy/wp-content/uploads/2025/10/Logo-UTU-Fondo-Cian-scaled.png" alt="UTU · Educación Técnico Profesional"><img class="inefop-logo" src="https://static.wixstatic.com/media/d2c909_5f4d8d0badba47f79ef13442922540ad~mv2.png/v1/fill/w_165%2Ch_50%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/LOGO%20INEFOP%20%281%29_edited.png" alt="INEFOP"></div></div><div class="top-actions"><button class="button" id="adminUploadButton" type="button" hidden>Gestionar materiales</button><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
+<main class="main"><header class="topbar"><div class="crumb"><button class="mobile-menu" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><span id="crumb" class="visually-hidden">Curso de Foguista</span><div class="partner-logos" aria-label="Instituciones vinculadas al curso"><img class="utu-logo" src="https://www.utu.edu.uy/wp-content/uploads/2025/10/Logo-UTU-Fondo-Cian-scaled.png" alt="UTU · Educación Técnico Profesional"><img class="inefop-logo" src="https://static.wixstatic.com/media/d2c909_5f4d8d0badba47f79ef13442922540ad~mv2.png/v1/fill/w_165%2Ch_50%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/LOGO%20INEFOP%20%281%29_edited.png" alt="INEFOP"></div></div><div class="top-actions"><div class="notification-wrap" id="notificationWrap"><button class="notification-button" id="notificationsButton" type="button" aria-label="Notificaciones" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-badge" id="notificationBadge" hidden></span></button><div class="notification-panel" id="notificationPanel" hidden><div class="notification-panel-head"><h2>Notificaciones</h2><button id="notificationsMarkRead" type="button">Marcar leídas</button></div><div class="notification-list" id="notificationList"><p class="notification-empty">Cargando…</p></div></div></div><button class="button" id="adminUploadButton" type="button" hidden>Gestionar materiales</button><button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button></div></header>
 <div class="content">
 <section class="page active" id="course"><span class="eyebrow">Curso de Foguista</span><div class="row"><div><h1 class="title">Programa del curso</h1><p class="desc">Este espacio reúne las clases grabadas y los materiales del curso para consultarlos desde un solo lugar.</p></div><input class="search" id="search" type="search" placeholder="Buscar una clase o documento…" aria-label="Buscar clases y materiales"></div><section class="progress-card" id="progressCard" aria-labelledby="progressTitle"><div class="progress-head"><h2 id="progressTitle">Mi avance</h2><strong class="progress-percent" id="progressPercent">0%</strong></div><progress id="progressBar" max="100" value="0" aria-label="Porcentaje de avance del curso"></progress><div class="progress-bottom"><p class="progress-text" id="progressText">El marcador se activará cuando haya materiales publicados.</p><button class="button progress-continue" id="progressContinue" type="button" hidden>Continuar</button></div></section><div id="moduleList"></div><div class="empty" id="empty">No encontré materiales con esa búsqueda.</div></section>
 <section class="page" id="forum"><span class="eyebrow">Comunidad</span><h1 class="title">Foro de preguntas</h1><p class="desc forum-intro">Plantea una duda sobre el curso y conversa con el docente y tus compañeros.</p><form class="forum-composer" id="forumForm"><label for="forumQuestionTitle">Tu pregunta</label><input class="forum-input" id="forumQuestionTitle" maxlength="180" required placeholder="Escribe un título claro"><label for="forumQuestionBody">Detalles</label><textarea class="forum-input forum-body" id="forumQuestionBody" maxlength="3000" required placeholder="Agrega el contexto para que puedan ayudarte"></textarea><div class="forum-actions"><button class="button" id="forumSubmit" type="submit">Publicar pregunta</button><p class="forum-status" id="forumFormStatus" role="status"></p></div></form><p class="forum-status" id="forumLoadStatus" role="status"></p><div id="forumList"></div></section>
@@ -136,6 +137,14 @@ const authMessage=document.getElementById('authMessage');
 const loginSubmit=document.getElementById('loginSubmit');
 const logoutButton=document.getElementById('logoutButton');
 const adminUploadButton=document.getElementById('adminUploadButton');
+const notificationsButton=document.getElementById('notificationsButton');
+const notificationPanel=document.getElementById('notificationPanel');
+const notificationBadge=document.getElementById('notificationBadge');
+const notificationList=document.getElementById('notificationList');
+const notificationWrap=document.getElementById('notificationWrap');
+const notificationsMarkRead=document.getElementById('notificationsMarkRead');
+let notificationChannel=null;
+let notificationUserEmail='';
 const uploadModal=document.getElementById('uploadModal');
 const uploadForm=document.getElementById('uploadForm');
 const uploadStatus=document.getElementById('uploadStatus');
@@ -156,7 +165,59 @@ function setSignedIn(session){
   authScreen.hidden=signedIn;
   classroomApp.hidden=!signedIn;
   if(!signedIn&&adminUploadButton)adminUploadButton.hidden=true;
+  if(!signedIn)stopNotificationUpdates();
 }
+function stopNotificationUpdates(){
+ if(notificationChannel&&authClient){authClient.removeChannel(notificationChannel);notificationChannel=null}
+ notificationUserEmail='';
+ if(notificationsButton){notificationsButton.hidden=true;notificationsButton.setAttribute('aria-expanded','false')}
+ if(notificationPanel)notificationPanel.hidden=true;
+ if(notificationBadge){notificationBadge.hidden=true;notificationBadge.textContent=''}
+}
+function renderNotifications(items){
+ if(!notificationList)return;
+ notificationList.replaceChildren();
+ if(!items?.length){const empty=document.createElement('p');empty.className='notification-empty';empty.textContent='Todavía no tienes notificaciones.';notificationList.append(empty);notificationBadge.hidden=true;return}
+ const unread=items.filter(item=>!item.read_at).length;
+ notificationBadge.textContent=unread>9?'9+':String(unread);
+ notificationBadge.hidden=unread===0;
+ for(const item of items){
+  const button=document.createElement('button');button.type='button';button.className='notification-item'+(item.read_at?'':' unread');
+  const title=document.createElement('strong');title.textContent=(item.event_type==='question'?'Nueva pregunta':'Nueva respuesta');
+  const detail=document.createElement('span');detail.textContent=(item.actor_name||'Un participante')+' · '+(item.forum_title||'Foro de preguntas');
+  const time=document.createElement('time');time.dateTime=item.created_at;time.textContent=new Date(item.created_at).toLocaleString('es-UY',{dateStyle:'medium',timeStyle:'short'});
+  button.append(title,detail,time);
+  button.addEventListener('click',async()=>{
+   if(!item.read_at){await authClient.from('course_notifications').update({read_at:new Date().toISOString()}).eq('id',item.id).eq('recipient_email',notificationUserEmail);item.read_at=new Date().toISOString()}
+   notificationPanel.hidden=true;notificationsButton.setAttribute('aria-expanded','false');await setPage('forum');
+   const card=document.querySelector('[data-forum-id="'+CSS.escape(item.forum_id)+'"]');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+   await loadNotifications();
+  });
+  notificationList.append(button);
+ }
+}
+async function loadNotifications(){
+ if(!authClient||!notificationUserEmail)return;
+ const {data,error}=await authClient.from('course_notifications').select('id,recipient_email,event_type,actor_name,forum_title,forum_id,created_at,read_at').eq('recipient_email',notificationUserEmail).order('created_at',{ascending:false}).limit(30);
+ if(error){notificationList.replaceChildren();const message=document.createElement('p');message.className='notification-empty';message.textContent='No se pudieron cargar las notificaciones.';notificationList.append(message);return}
+ renderNotifications(data||[]);
+}
+async function startNotificationUpdates(session){
+ if(!authClient||!session?.user?.email)return;
+ stopNotificationUpdates();notificationUserEmail=session.user.email.toLowerCase();notificationsButton.hidden=false;
+ await loadNotifications();
+ notificationChannel=authClient.channel('course-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'course_notifications',filter:'recipient_email=eq.'+notificationUserEmail},()=>loadNotifications()).subscribe();
+}
+notificationsButton.addEventListener('click',async()=>{
+ notificationPanel.hidden=!notificationPanel.hidden;notificationsButton.setAttribute('aria-expanded',String(!notificationPanel.hidden));
+ if(!notificationPanel.hidden)await loadNotifications();
+});
+notificationsMarkRead.addEventListener('click',async()=>{
+ if(!notificationUserEmail)return;
+ await authClient.from('course_notifications').update({read_at:new Date().toISOString()}).eq('recipient_email',notificationUserEmail).is('read_at',null);
+ await loadNotifications();
+});
+document.addEventListener('click',event=>{if(notificationWrap&&!notificationWrap.contains(event.target)){notificationPanel.hidden=true;notificationsButton.setAttribute('aria-expanded','false')}});
 let accessCheckInProgress=false;
 async function activateSession(session){
   if(!session?.user||!authClient||accessCheckInProgress)return;
@@ -175,6 +236,7 @@ async function activateSession(session){
     progressUserId=session.user.id;
     await checkUploadAdmin();
     await loadCourseMaterials();
+    await startNotificationUpdates(session);
   }catch(error){
     setSignedIn(null);
     authMessage.textContent='No pudimos verificar tu acceso. Recargá e intentá de nuevo.';
@@ -325,7 +387,7 @@ async function loadForumThreads(){
  status.textContent='';
  for(const item of threads){
   const threadReplies=byParent.get(item.id)||[];
-  const card=document.createElement('article');card.className='forum-card';
+  const card=document.createElement('article');card.className='forum-card';card.dataset.forumId=item.id;
   const heading=document.createElement('h2');heading.textContent=item.title;card.append(heading);
   const meta=document.createElement('div');meta.className='forum-meta';meta.textContent=(item.author_name||'Participante')+' · '+new Date(item.created_at).toLocaleString('es-UY',{dateStyle:'medium',timeStyle:'short'});card.append(meta);
   const body=document.createElement('p');body.textContent=item.body;card.append(body);
@@ -582,7 +644,7 @@ function renderModules(filter=''){
  }
  document.getElementById('empty').style.display=visible?'none':'block';renderProgress();
 }
-function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')loadForumThreads()}
+async function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')await loadForumThreads()}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
 document.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
 document.getElementById('search').addEventListener('input',e=>renderModules(e.target.value));
