@@ -73,7 +73,6 @@
 .forum-edit-form{display:grid;gap:8px;margin:8px 0 12px;padding:12px;border:1px solid #395061;border-radius:9px;background:#12212c}
 .forum-edit-form .forum-input{min-height:40px}
 .forum-delete-note{margin:4px 0 10px;color:var(--soft);font-size:12px}
-n
 .notification-wrap{position:relative;flex:none}.notification-button{position:relative;width:38px;height:38px;display:grid;place-items:center;border:1px solid #3a5260;border-radius:10px;background:transparent;color:#d7e1e7;cursor:pointer}.notification-button:hover,.notification-button[aria-expanded="true"]{background:#243847;color:white}.notification-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.notification-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:#17232c;font-size:11px;font-weight:bold;line-height:18px;text-align:center}.notification-panel{position:absolute;z-index:30;right:0;top:calc(100% + 10px);width:min(370px,calc(100vw - 28px));max-height:min(72vh,520px);display:flex;flex-direction:column;background:#14232e;border:1px solid #395061;border-radius:13px;box-shadow:0 18px 50px #0008;overflow:hidden;color:var(--text)}.notification-panel[hidden],.notification-button[hidden],.notification-badge[hidden]{display:none}.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}.notification-panel-head h2{font-size:16px;margin:0}.notification-panel-head button{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;cursor:pointer}.notification-list{overflow:auto;padding:6px}.notification-item{width:100%;display:block;text-align:left;border:0;border-radius:9px;background:transparent;padding:11px 12px;color:inherit;cursor:pointer}.notification-item:hover{background:#203541}.notification-item.unread{background:#1c303d}.notification-item strong{display:block;font-size:13px}.notification-item span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.notification-item time{display:block;color:var(--soft);font-size:11px;margin-top:5px}.notification-empty{padding:12px;color:var(--muted);font-size:13px;margin:0}
 </style>
 </head>
@@ -190,8 +189,8 @@ function renderNotifications(items){
   button.append(title,detail,time);
   button.addEventListener('click',async()=>{
    if(!item.read_at){await authClient.from('course_notifications').update({read_at:new Date().toISOString()}).eq('id',item.id).eq('recipient_email',notificationUserEmail);item.read_at=new Date().toISOString()}
-   notificationPanel.hidden=true;notificationsButton.setAttribute('aria-expanded','false');setPage('forum');
-   window.setTimeout(()=>{const card=document.querySelector('[data-forum-id="'+CSS.escape(item.forum_id)+'"]');if(card)card.scrollIntoView({behavior:'smooth',block:'center'})},180);
+   notificationPanel.hidden=true;notificationsButton.setAttribute('aria-expanded','false');await setPage('forum');
+   const card=document.querySelector('[data-forum-id="'+CSS.escape(item.forum_id)+'"]');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
    await loadNotifications();
   });
   notificationList.append(button);
@@ -645,7 +644,7 @@ function renderModules(filter=''){
  }
  document.getElementById('empty').style.display=visible?'none':'block';renderProgress();
 }
-function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')loadForumThreads()}
+async function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')await loadForumThreads()}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
 document.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
 document.getElementById('search').addEventListener('input',e=>renderModules(e.target.value));
