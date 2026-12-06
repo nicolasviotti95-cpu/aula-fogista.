@@ -168,8 +168,6 @@ function setSignedIn(session){
   if(!signedIn&&adminUploadButton)adminUploadButton.hidden=true;
   if(!signedIn)stopNotificationUpdates();
 }
-let notificationChannel=null;
-let notificationUserEmail='';
 function stopNotificationUpdates(){
  if(notificationChannel&&authClient){authClient.removeChannel(notificationChannel);notificationChannel=null}
  notificationUserEmail='';
