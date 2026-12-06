@@ -57,7 +57,7 @@
 .forum-body{min-height:92px}
 .forum-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .forum-status{min-height:20px;margin:0;color:var(--muted);font-size:13px}
-.forum-status.error{color:#ffc5b9}
+.forum-status.error{color:#ffc5b9}.forum-post-status{margin:0 0 12px}
 .forum-card h2{font-size:17px;margin:0 0 7px}
 .forum-meta{color:var(--soft);font-size:12px;margin-bottom:10px}
 .forum-card p{white-space:pre-wrap;color:#d8e2e8;margin:0 0 12px}
@@ -354,6 +354,7 @@ function addForumPostControls(container,item,session,isQuestion,hasReplies){
  if(!isQuestion||!hasReplies)tools.append(remove);
  else{const note=document.createElement('small');note.className='forum-delete-note';note.textContent='Esta pregunta ya tiene respuestas. Puedes editarla, pero para borrarla consulta al docente.';tools.append(note)}
  container.append(tools);
+ const feedback=document.createElement('p');feedback.className='forum-status forum-post-status';feedback.setAttribute('role','status');container.append(feedback);
  const form=document.createElement('form');form.className='forum-edit-form';form.hidden=true;
  let titleInput=null;
  if(isQuestion){titleInput=document.createElement('input');titleInput.className='forum-input';titleInput.maxLength=180;titleInput.required=true;titleInput.value=item.title||'';titleInput.setAttribute('aria-label','Título de la pregunta');form.append(titleInput)}
@@ -361,8 +362,7 @@ function addForumPostControls(container,item,session,isQuestion,hasReplies){
  const actions=document.createElement('div');actions.className='forum-actions';
  const save=document.createElement('button');save.type='submit';save.className='button';save.textContent='Guardar cambios';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='forum-tool-button';cancel.textContent='Cancelar';
- const feedback=document.createElement('p');feedback.className='forum-status';feedback.setAttribute('role','status');
- actions.append(save,cancel,feedback);form.append(actions);container.append(form);
+ actions.append(save,cancel);form.append(actions);container.append(form);
  edit.addEventListener('click',()=>{form.hidden=!form.hidden;tools.hidden=!form.hidden;if(!form.hidden)(titleInput||bodyInput).focus()});
  cancel.addEventListener('click',()=>{form.hidden=true;tools.hidden=false;feedback.textContent=''});
  form.addEventListener('submit',async event=>{
@@ -370,16 +370,17 @@ function addForumPostControls(container,item,session,isQuestion,hasReplies){
   const changes=isQuestion?{title:titleInput.value.trim(),body:bodyInput.value.trim()}:{body:bodyInput.value.trim()};
   const {error}=await authClient.from('course_forum').update(changes).eq('id',item.id).eq('author_id',session.user.id);
   save.disabled=false;
-  if(error){feedback.textContent='No se pudieron guardar los cambios.';feedback.classList.add('error');return}
+  if(error){feedback.textContent='No se pudieron guardar los cambios: '+(error.message||'error desconocido');feedback.classList.add('error');return}
   await loadForumThreads();
  });
  if(!isQuestion||!hasReplies)remove.addEventListener('click',async()=>{
   const prompt=isQuestion?'¿Eliminar esta pregunta? Solo se puede borrar si aún no tiene respuestas.':'¿Eliminar tu respuesta? Esta acción no se puede deshacer.';
   if(!window.confirm(prompt))return;
   remove.disabled=true;feedback.textContent='Eliminando…';
-  const {error}=await authClient.from('course_forum').delete().eq('id',item.id).eq('author_id',session.user.id);
+  const {data,error}=await authClient.from('course_forum').delete().eq('id',item.id).eq('author_id',session.user.id).select('id');
   remove.disabled=false;
-  if(error){feedback.textContent='No se pudo eliminar el mensaje.';feedback.classList.add('error');return}
+  if(error){feedback.textContent='No se pudo eliminar: '+(error.message||'error desconocido');feedback.classList.add('error');return}
+  if(!data?.length){feedback.textContent='No se eliminó. Puede que la pregunta tenga respuestas o que tu acceso ya no esté activo.';feedback.classList.add('error');return}
   await loadForumThreads();
  });
 }
