@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>AF · Aula Foguista</title>
+  <rect width="512" height="512" rx="48" fill="#f5f2eb"/>
+  <path fill="#efa849" fill-rule="evenodd" d="M62 382 145 130h65l84 252h-66l-17-58h-70l-18 58H62zm95-111h38l-19-62-19 62z"/>
+  <path fill="#111820" d="M301 130h150v58H365v54h73v56h-73v84h-64z"/>
+</svg>
