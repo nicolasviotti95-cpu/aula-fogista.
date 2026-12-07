@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Aula Foguista",
+  "short_name": "Aula Foguista",
+  "description": "Aula virtual del curso de foguista",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b28",
+  "theme_color": "#101b28",
+  "icons": [
+    {
+      "src": "./icons/aula-foguista.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
