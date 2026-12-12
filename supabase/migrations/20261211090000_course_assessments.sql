@@ -194,7 +194,7 @@ using (
   or exists (
     select 1 from public.course_assessment_attempts a
     where a.id=course_assessment_responses.attempt_id
-      and a.user_id=auth.uid() and a.status='graded'
+      and a.user_id=auth.uid() and a.status in ('in_progress','graded')
       and public.has_active_course_access()
   )
 );
@@ -259,7 +259,41 @@ begin
 end;
 $$;
 
-create or replace function public.submit_course_assessment(p_attempt_id uuid,p_responses jsonb)
+create or replace function public.save_course_assessment_progress(p_attempt_id uuid,p_responses jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_attempt public.course_assessment_attempts%rowtype;
+  v_item jsonb;
+  v_question public.course_assessment_questions%rowtype;
+  v_selected integer;
+  v_answer text;
+begin
+  if auth.uid() is null or not public.has_active_course_access() then
+    raise exception 'No tienes acceso activo al curso.';
+  end if;
+  select * into v_attempt from public.course_assessment_attempts
+  where id=p_attempt_id and user_id=auth.uid() for update;
+  if not found or v_attempt.status<>'in_progress' then
+    raise exception 'Este intento ya fue enviado o no te pertenece.';
+  end if;
+  if jsonb_typeof(p_responses)<>'array' then raise exception 'Respuestas inválidas.'; end if;
+
+  for v_item in select value from jsonb_array_elements(p_responses)
+  loop
+    select * into v_question
+    from public.course_assessment_questions q
+    where q.id=(v_item->>'question_id')::uuid
+      and q.assessment_id=v_attempt.assessment_id;
+    if not found then raise exception 'La pregunta no pertenece a este intento.'; end if;
+
+    v_selected:=null;
+    v_answer:=null;
+    if v_question.question_type='choice' then
+      if coalesce(v_item->>'selected_option','') ~ '^[0-9]+
 returns void
 language plpgsql
 security definer
@@ -293,6 +327,8 @@ begin
     select * from public.course_assessment_questions
     where assessment_id=v_attempt.assessment_id order by position
   loop
+    v_payload:=null;
+    v_correct:=null;
     select e.value into v_payload
     from jsonb_array_elements(p_responses) e(value)
     where e.value->>'question_id'=v_question.id::text;
@@ -319,15 +355,16 @@ begin
     insert into public.course_assessment_responses
       (attempt_id,question_id,answer_text,selected_option,awarded_points)
     values(p_attempt_id,v_question.id,v_answer,v_selected,
-      case when v_question.question_type='choice' and v_selected=v_correct then v_question.points else 0 end);
+      case when v_question.question_type='choice' and v_selected=v_correct then v_question.points else 0 end)
+    on conflict(attempt_id,question_id) do update set
+      answer_text=excluded.answer_text,
+      selected_option=excluded.selected_option,
+      awarded_points=excluded.awarded_points;
   end loop;
   update public.course_assessment_attempts
   set status='submitted',submitted_at=now()
   where id=p_attempt_id;
-  insert into public.course_assessment_reviews(attempt_id,total_score,max_score,teacher_feedback,graded_by,graded_at)
-  values(p_attempt_id,v_total,v_max,'',auth.uid(),now())
-  on conflict(attempt_id) do update set total_score=excluded.total_score,max_score=excluded.max_score;
-  -- La nota automática no se revela hasta que el docente publique la corrección.
+  -- La nota y la devolución se crearán cuando el docente corrija este intento.
 end;
 $$;
 
@@ -363,6 +400,7 @@ begin
     select r.* from public.course_assessment_responses r
     where r.attempt_id=p_attempt_id
   loop
+    v_payload:=null;
     select e.value into v_payload from jsonb_array_elements(p_grades) e(value)
     where e.value->>'question_id'=v_response.question_id::text;
     if v_payload is null or coalesce(v_payload->>'points','') !~ '^[0-9]+(\.[0-9]{1,2})?$' then
@@ -381,10 +419,184 @@ begin
   select coalesce(sum(q.points),0) into v_max
   from public.course_assessment_questions q
   where q.assessment_id=v_attempt.assessment_id;
-  update public.course_assessment_reviews
-  set total_score=v_total,max_score=v_max,teacher_feedback=left(coalesce(p_overall_feedback,''),4000),
-      graded_by=auth.uid(),graded_at=now()
-  where attempt_id=p_attempt_id;
+  insert into public.course_assessment_reviews
+    (attempt_id,total_score,max_score,teacher_feedback,graded_by,graded_at)
+  values
+    (p_attempt_id,v_total,v_max,left(coalesce(p_overall_feedback,''),4000),auth.uid(),now())
+  on conflict(attempt_id) do update set
+    total_score=excluded.total_score,
+    max_score=excluded.max_score,
+    teacher_feedback=excluded.teacher_feedback,
+    graded_by=excluded.graded_by,
+    graded_at=excluded.graded_at;
+  update public.course_assessment_attempts set status='graded' where id=p_attempt_id;
+end;
+$$;
+
+revoke all on function public.start_course_assessment(uuid) from public, anon;
+revoke all on function public.save_course_assessment_progress(uuid,jsonb) from public, anon;
+revoke all on function public.submit_course_assessment(uuid,jsonb) from public, anon;
+revoke all on function public.grade_course_assessment(uuid,jsonb,text) from public, anon;
+grant execute on function public.start_course_assessment(uuid) to authenticated;
+grant execute on function public.save_course_assessment_progress(uuid,jsonb) to authenticated;
+grant execute on function public.submit_course_assessment(uuid,jsonb) to authenticated;
+grant execute on function public.grade_course_assessment(uuid,jsonb,text) to authenticated;
+ then
+        v_selected:=(v_item->>'selected_option')::integer;
+        if v_selected<0 or v_selected>=jsonb_array_length(v_question.options) then
+          raise exception 'Una opción seleccionada no es válida.';
+        end if;
+      end if;
+    else
+      v_answer:=nullif(left(coalesce(v_item->>'answer_text',''),10000),'');
+    end if;
+
+    insert into public.course_assessment_responses
+      (attempt_id,question_id,answer_text,selected_option,awarded_points,teacher_feedback)
+    values(p_attempt_id,v_question.id,v_answer,v_selected,0,'')
+    on conflict(attempt_id,question_id) do update set
+      answer_text=excluded.answer_text,
+      selected_option=excluded.selected_option;
+  end loop;
+end;
+$;
+
+create or replace function public.submit_course_assessment(p_attempt_id uuid,p_responses jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempt public.course_assessment_attempts%rowtype;
+  v_question public.course_assessment_questions%rowtype;
+  v_payload jsonb;
+  v_selected integer;
+  v_correct integer;
+  v_answer text;
+  v_total numeric(8,2):=0;
+  v_max numeric(8,2):=0;
+  v_count integer;
+begin
+  if auth.uid() is null or not public.has_active_course_access() then
+    raise exception 'No tienes acceso activo al curso.';
+  end if;
+  select * into v_attempt from public.course_assessment_attempts
+  where id=p_attempt_id and user_id=auth.uid() for update;
+  if not found or v_attempt.status<>'in_progress' then
+    raise exception 'Este intento ya fue enviado o no te pertenece.';
+  end if;
+  if jsonb_typeof(p_responses)<>'array' then raise exception 'Respuestas inválidas.'; end if;
+  select count(*) into v_count from public.course_assessment_questions
+  where assessment_id=v_attempt.assessment_id;
+  if jsonb_array_length(p_responses)<>v_count then raise exception 'Completa todas las preguntas antes de enviar.'; end if;
+
+  for v_question in
+    select * from public.course_assessment_questions
+    where assessment_id=v_attempt.assessment_id order by position
+  loop
+    v_payload:=null;
+    v_correct:=null;
+    select e.value into v_payload
+    from jsonb_array_elements(p_responses) e(value)
+    where e.value->>'question_id'=v_question.id::text;
+    if v_payload is null then raise exception 'Falta una respuesta.'; end if;
+
+    v_selected:=null;v_answer:=null;
+    if v_question.question_type='choice' then
+      if coalesce(v_payload->>'selected_option','') !~ '^[0-9]+$' then
+        raise exception 'Selecciona una opción en cada pregunta.';
+      end if;
+      v_selected:=(v_payload->>'selected_option')::integer;
+      if v_selected<0 or v_selected>=jsonb_array_length(v_question.options) then
+        raise exception 'Una opción seleccionada no es válida.';
+      end if;
+      select correct_option into v_correct from public.course_assessment_answer_keys
+      where question_id=v_question.id;
+      if v_correct is null then raise exception 'El docente todavía no configuró una respuesta correcta.'; end if;
+      if v_selected=v_correct then v_total:=v_total+v_question.points; end if;
+    else
+      v_answer:=nullif(btrim(v_payload->>'answer_text'),'');
+      if v_answer is null then raise exception 'Completa todas las respuestas escritas.'; end if;
+    end if;
+    v_max:=v_max+v_question.points;
+    insert into public.course_assessment_responses
+      (attempt_id,question_id,answer_text,selected_option,awarded_points)
+    values(p_attempt_id,v_question.id,v_answer,v_selected,
+      case when v_question.question_type='choice' and v_selected=v_correct then v_question.points else 0 end)
+    on conflict(attempt_id,question_id) do update set
+      answer_text=excluded.answer_text,
+      selected_option=excluded.selected_option,
+      awarded_points=excluded.awarded_points;
+  end loop;
+  update public.course_assessment_attempts
+  set status='submitted',submitted_at=now()
+  where id=p_attempt_id;
+  -- La nota y la devolución se crearán cuando el docente corrija este intento.
+end;
+$$;
+
+create or replace function public.grade_course_assessment(p_attempt_id uuid,p_grades jsonb,p_overall_feedback text default '')
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_attempt public.course_assessment_attempts%rowtype;
+  v_response public.course_assessment_responses%rowtype;
+  v_payload jsonb;
+  v_points numeric(7,2);
+  v_feedback text;
+  v_total numeric(8,2):=0;
+  v_max numeric(8,2):=0;
+  v_count integer;
+begin
+  if auth.uid() is null or not public.is_course_staff() then
+    raise exception 'Solo el equipo docente puede corregir evaluaciones.';
+  end if;
+  select * into v_attempt from public.course_assessment_attempts
+  where id=p_attempt_id for update;
+  if not found or v_attempt.status<>'submitted' then
+    raise exception 'La entrega no está pendiente de corrección.';
+  end if;
+  if jsonb_typeof(p_grades)<>'array' then raise exception 'Correcciones inválidas.'; end if;
+  select count(*) into v_count from public.course_assessment_responses where attempt_id=p_attempt_id;
+  if jsonb_array_length(p_grades)<>v_count then raise exception 'Revisa todas las respuestas antes de guardar.'; end if;
+
+  for v_response in
+    select r.* from public.course_assessment_responses r
+    where r.attempt_id=p_attempt_id
+  loop
+    v_payload:=null;
+    select e.value into v_payload from jsonb_array_elements(p_grades) e(value)
+    where e.value->>'question_id'=v_response.question_id::text;
+    if v_payload is null or coalesce(v_payload->>'points','') !~ '^[0-9]+(\.[0-9]{1,2})?$' then
+      raise exception 'Cada respuesta necesita un puntaje válido.';
+    end if;
+    v_points:=(v_payload->>'points')::numeric;
+    select q.points into v_max from public.course_assessment_questions q where q.id=v_response.question_id;
+    if v_points<0 or v_points>v_max then raise exception 'Un puntaje supera el máximo de su pregunta.'; end if;
+    v_feedback:=left(coalesce(v_payload->>'feedback',''),2000);
+    update public.course_assessment_responses
+    set awarded_points=v_points,teacher_feedback=v_feedback
+    where id=v_response.id;
+    v_total:=v_total+v_points;
+  end loop;
+
+  select coalesce(sum(q.points),0) into v_max
+  from public.course_assessment_questions q
+  where q.assessment_id=v_attempt.assessment_id;
+  insert into public.course_assessment_reviews
+    (attempt_id,total_score,max_score,teacher_feedback,graded_by,graded_at)
+  values
+    (p_attempt_id,v_total,v_max,left(coalesce(p_overall_feedback,''),4000),auth.uid(),now())
+  on conflict(attempt_id) do update set
+    total_score=excluded.total_score,
+    max_score=excluded.max_score,
+    teacher_feedback=excluded.teacher_feedback,
+    graded_by=excluded.graded_by,
+    graded_at=excluded.graded_at;
   update public.course_assessment_attempts set status='graded' where id=p_attempt_id;
 end;
 $$;
