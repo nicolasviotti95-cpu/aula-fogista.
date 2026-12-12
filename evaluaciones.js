@@ -40,10 +40,10 @@ function addAssessmentQuestion(initial){document.getElementById('assessmentQuest
 function renderAssessmentPreview(){
  const student=document.getElementById('assessmentStudentView'),teacher=document.getElementById('assessmentTeacherView');
  if(!student||!teacher)return;
- const showTeacher=canManageCourse&&sessionStorage.getItem('aula-assessment-view')==='teacher';
+ const showTeacher=canManageAssessments&&sessionStorage.getItem('aula-assessment-view')==='teacher';
  student.hidden=showTeacher;teacher.hidden=!showTeacher;
  const toggle=document.getElementById('assessmentTeacherToggle');
- if(toggle){toggle.hidden=!canManageCourse;toggle.textContent=showTeacher?'Vista alumno':'Vista docente';toggle.setAttribute('aria-pressed',String(showTeacher))}
+ if(toggle){toggle.hidden=!canManageAssessments;toggle.textContent=showTeacher?'Vista alumno':'Vista docente';toggle.setAttribute('aria-pressed',String(showTeacher))}
  if(showTeacher){loadTeacherAssessmentList();loadAssessmentQueue()}else loadStudentAssessments();
 }
 document.querySelectorAll('[data-assessment-tab]').forEach(button=>button.addEventListener('click',()=>{
