@@ -24,6 +24,12 @@ alter table public.course_assessment_attempts
   add constraint course_assessment_attempts_assessment_id_fkey
   foreign key (assessment_id) references public.course_assessments(id) on delete cascade;
 
+alter table public.course_assessment_responses
+  drop constraint if exists course_assessment_responses_question_id_fkey;
+alter table public.course_assessment_responses
+  add constraint course_assessment_responses_question_id_fkey
+  foreign key (question_id) references public.course_assessment_questions(id) on delete cascade;
+
 drop policy if exists course_assessments_read on public.course_assessments;
 create policy course_assessments_read on public.course_assessments for select to authenticated
 using (
