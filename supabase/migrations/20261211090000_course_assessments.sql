@@ -165,7 +165,7 @@ using (
     and exists (
       select 1 from public.course_assessment_attempts a
       where a.assessment_id=course_assessment_questions.assessment_id
-        and a.user_id=auth.uid() and a.status='in_progress'
+        and a.user_id=auth.uid() and a.status in ('in_progress','graded')
     )
   )
 );
