@@ -585,6 +585,9 @@ async function checkUploadAdmin(){
   adminUploadButton.hidden=!canManageCourse;
   const teacherToggle=document.getElementById('assessmentTeacherToggle');
   if(teacherToggle)teacherToggle.hidden=!canManageAssessments;
+  const certificateNav=document.querySelector('.nav[data-page="certificate"]'),certificatePage=document.getElementById('certificate');
+  if(certificateNav)certificateNav.hidden=!canManageAssessments;
+  if(certificatePage)certificatePage.hidden=!canManageAssessments;
  }catch(error){console.warn('No se pudieron comprobar los permisos del aula.',error)}
 }
 function renderAssessmentPreview(){
@@ -729,7 +732,7 @@ function renderModules(filter=''){
  }
  document.getElementById('empty').style.display=visible?'none':'block';renderProgress();
 }
-async function setPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':id==='assessments'?'Evaluaciones':id==='certificate'?'Certificado de finalización':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')await loadForumThreads();if(id==='assessments')renderAssessmentPreview();if(id==='certificate')loadCertificateEligibility()}
+async function setPage(id){if(id==='certificate'&&!canManageAssessments)id='course';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===id));document.getElementById('crumb').textContent=id==='course'?'Curso de Foguista':id==='help'?'Ayuda':id==='forum'?'Foro de preguntas':id==='assessments'?'Evaluaciones':id==='certificate'?'Certificado de finalización':'Curso de Foguista';if(id==='course'){renderModules(document.getElementById('search').value);document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.remove('active'))}if(id==='forum')await loadForumThreads();if(id==='assessments')renderAssessmentPreview();if(id==='certificate')loadCertificateEligibility()}
 document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.page)));
 document.querySelector('.brand-home').addEventListener('click',async()=>{document.getElementById('search').value='';await setPage('course');window.scrollTo({top:0,behavior:'smooth'});closeMobileMenu()});
 document.querySelectorAll('.module-link').forEach(el=>el.addEventListener('click',()=>{closeMobileMenu();setPage('course');const id=el.dataset.module;if(id==='all'){document.querySelectorAll('.module').forEach(x=>x.classList.add('open'))}else{document.querySelectorAll('.module').forEach(x=>x.classList.toggle('open',x.id==='section-'+id));document.getElementById('section-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})}}));
