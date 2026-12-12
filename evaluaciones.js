@@ -60,7 +60,7 @@ async function loadStudentAssessments(){
  const list=document.getElementById('studentAssessmentList'),empty=document.getElementById('studentAssessmentEmpty'),status=document.getElementById('assessmentSystemStatus');
  list.replaceChildren();empty.hidden=true;status.textContent='Cargando evaluaciones…';status.classList.remove('error');
  const {data:{session}}=await authClient.auth.getSession();
- const {data:assessments,error}=await authClient.from('course_assessments').select('id,module_title,title,instructions,max_attempts,status').eq('status','published').order('created_at',{ascending:false});
+ const {data:assessments,error}=await authClient.from('course_assessments').select('id,module_title,title,instructions,max_attempts,status').in('status',['published','closed']).order('created_at',{ascending:false});
  if(error){status.textContent='Las evaluaciones todavía no están habilitadas en la base de datos. Contactá al equipo del aula.';status.classList.add('error');return}
  const {data:attempts,error:attemptError}=await authClient.from('course_assessment_attempts').select('id,assessment_id,attempt_number,status,started_at,submitted_at').eq('user_id',session.user.id).order('attempt_number',{ascending:false});
  if(attemptError){status.textContent='No pudimos cargar tus intentos de evaluación.';status.classList.add('error');return}
@@ -135,7 +135,35 @@ async function loadTeacherAssessmentList(){
  const {data,error}=await authClient.from('course_assessments').select('id,module_title,title,max_attempts,status,created_at').order('created_at',{ascending:false});
  if(error){status.textContent='No se pudieron cargar evaluaciones. Revisa la configuración de Supabase.';status.classList.add('error');return}
  if(!data?.length){status.textContent='Todavía no hay evaluaciones. Puedes crear la primera aquí.';return}
- status.textContent='';for(const a of data){const card=document.createElement('article');card.className='assessment-card';const title=document.createElement('h3');title.textContent=a.title;const info=document.createElement('p');info.textContent=a.module_title+' · '+(a.status==='published'?'Publicada':a.status==='closed'?'Cerrada':'Borrador');card.append(title,info);if(a.status==='published'){const close=document.createElement('button');close.type='button';close.className='assessment-mode-button';close.textContent='Cerrar evaluación';close.addEventListener('click',async()=>{close.disabled=true;const {error:updateError}=await authClient.from('course_assessments').update({status:'closed'}).eq('id',a.id);if(updateError){close.disabled=false;status.textContent='No se pudo cerrar la evaluación.';return}await loadTeacherAssessmentList()});card.append(close)}list.append(card)}
+ status.textContent='';
+ for(const a of data){
+  const card=document.createElement('article');card.className='assessment-card';
+  const title=document.createElement('h3');title.textContent=a.title;
+  const info=document.createElement('p');info.textContent=a.module_title+' · '+(a.status==='published'?'Publicada':a.status==='closed'?'Cerrada':'Borrador');
+  card.append(title,info);
+  if(a.status==='published'){
+   const close=document.createElement('button');close.type='button';close.className='assessment-mode-button';close.textContent='Cerrar evaluación';
+   close.addEventListener('click',async()=>{
+    close.disabled=true;const {error:updateError}=await authClient.from('course_assessments').update({status:'closed'}).eq('id',a.id).eq('status','published');
+    if(updateError){close.disabled=false;status.textContent='No se pudo cerrar la evaluación.';status.classList.add('error');return}
+    await loadTeacherAssessmentList();
+   });
+   card.append(close);
+  }else if(a.status==='closed'){
+   const remove=document.createElement('button');remove.type='button';remove.className='assessment-delete-button';remove.textContent='Eliminar evaluación';
+   remove.addEventListener('click',async()=>{
+    const confirmed=window.confirm('¿Eliminar definitivamente «'+a.title+'»? Se borrarán también los intentos, respuestas, correcciones y avisos asociados. Esta acción no se puede deshacer.');
+    if(!confirmed)return;
+    remove.disabled=true;remove.textContent='Eliminando…';status.textContent='';status.classList.remove('error');
+    const {error:deleteError}=await authClient.rpc('delete_closed_course_assessment',{p_assessment_id:a.id});
+    if(deleteError){remove.disabled=false;remove.textContent='Eliminar evaluación';status.textContent=deleteError.message||'No se pudo eliminar la evaluación.';status.classList.add('error');return}
+    status.textContent='Evaluación eliminada junto con sus intentos y devoluciones.';
+    await loadTeacherAssessmentList();
+   });
+   card.append(remove);
+  }
+  list.append(card);
+ }
 }
 document.getElementById('createAssessmentForm').addEventListener('submit',async event=>{
  event.preventDefault();const button=document.getElementById('publishAssessmentButton'),status=document.getElementById('createAssessmentStatus'),title=document.getElementById('newAssessmentTitle').value.trim(),moduleTitle=document.getElementById('newAssessmentModule').value.trim(),instructions=document.getElementById('newAssessmentInstructions').value.trim();
