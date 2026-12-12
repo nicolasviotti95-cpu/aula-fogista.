@@ -103,3 +103,5 @@ after update of status on public.course_assessment_attempts
 for each row
 when (old.status is distinct from new.status and new.status='graded')
 execute function public.notify_course_assessment_graded();
+
+notify pgrst, 'reload schema';
