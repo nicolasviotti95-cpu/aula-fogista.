@@ -53,6 +53,7 @@ document.getElementById('studentAccessForm')?.addEventListener('submit',async ev
 async function loadCertificateEligibility(){
  const status=document.getElementById('certificateEligibilityStatus'),list=document.getElementById('certificateRequirements'),button=document.getElementById('certificatePrintButton');if(!status||!authClient)return;
  button.hidden=true;list.replaceChildren();status.textContent='Comprobando requisitos…';status.classList.remove('error');
+ if(canManageAssessments){status.textContent='Emisión pausada hasta confirmar el respaldo del certificado.';const note=document.createElement('p');note.className='certificate-requirement';note.textContent='Este apartado solo está disponible para el equipo docente mientras se define el tipo de certificado.';list.append(note);return}
  const {data:{session}}=await authClient.auth.getSession();if(!session?.user){status.textContent='Inicia sesión para consultar tu certificado.';return}
  const [{data:materials,error:me},{data:progress,error:pe},{data:assessments,error:ae},{data:attempts,error:ate}]=await Promise.all([
   authClient.from('course_materials').select('id,title').eq('active',true),
