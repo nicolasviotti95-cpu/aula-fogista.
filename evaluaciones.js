@@ -3,6 +3,8 @@
 let currentAssessmentAttempt=null;
 let currentAssessmentData=null;
 let assessmentDraftTimer=null;
+let assessmentTimerInterval=null;
+let assessmentExpirySubmitting=false;
 
 function assessmentSetStatus(id,message,isError=false){
  const el=document.getElementById(id);if(!el)return;
@@ -51,7 +53,7 @@ document.querySelectorAll('[data-assessment-tab]').forEach(button=>button.addEve
  document.getElementById('assessmentManagePanel').hidden=grade;
  document.getElementById('assessmentGradePanel').hidden=!grade;
  document.querySelectorAll('[data-assessment-tab]').forEach(item=>item.classList.toggle('active',item===button));
- if(grade)loadAssessmentQueue();else loadTeacherAssessmentList();
+ if(grade)loadAssessmentQueue();else if(button.dataset.assessmentTab==='manage')loadTeacherAssessmentList();
 }));
 document.getElementById('addAssessmentQuestion').addEventListener('click',()=>addAssessmentQuestion());
 if(!document.getElementById('assessmentQuestionEditor').children.length)addAssessmentQuestion();
@@ -60,7 +62,7 @@ async function loadStudentAssessments(){
  const list=document.getElementById('studentAssessmentList'),empty=document.getElementById('studentAssessmentEmpty'),status=document.getElementById('assessmentSystemStatus');
  list.replaceChildren();empty.hidden=true;status.textContent='Cargando evaluaciones…';status.classList.remove('error');
  const {data:{session}}=await authClient.auth.getSession();
- const {data:assessments,error}=await authClient.from('course_assessments').select('id,module_title,title,instructions,max_attempts,status').in('status',['published','closed']).order('created_at',{ascending:false});
+ const {data:assessments,error}=await authClient.from('course_assessments').select('id,module_title,title,instructions,max_attempts,time_limit_minutes,deadline_at,passing_percentage,status').in('status',['published','closed']).order('created_at',{ascending:false});
  if(error){status.textContent='Las evaluaciones todavía no están habilitadas en la base de datos. Contactá al equipo del aula.';status.classList.add('error');return}
  const {data:attempts,error:attemptError}=await authClient.from('course_assessment_attempts').select('id,assessment_id,attempt_number,status,started_at,submitted_at').eq('user_id',session.user.id).order('attempt_number',{ascending:false});
  if(attemptError){status.textContent='No pudimos cargar tus intentos de evaluación.';status.classList.add('error');return}
@@ -75,7 +77,7 @@ async function loadStudentAssessments(){
   const title=document.createElement('h2');title.textContent=assessment.title;const instructions=document.createElement('p');instructions.textContent=assessment.instructions||'Evaluación del módulo.';
   titleWrap.append(kicker,title,instructions);const pill=document.createElement('span');pill.className='assessment-status';pill.textContent=latest?.status==='graded'?'Corregida':latest?.status==='submitted'?'En corrección':latest?.status==='in_progress'?'En curso':'Disponible';
   head.append(titleWrap,pill);card.append(head);
-  const meta=document.createElement('div');meta.className='assessment-meta';const count=document.createElement('span');count.textContent=own.length+' de '+assessment.max_attempts+' intentos utilizados';meta.append(count);card.append(meta);
+  const meta=document.createElement('div');meta.className='assessment-meta';const count=document.createElement('span');count.textContent=own.length+' de '+assessment.max_attempts+' intentos utilizados';meta.append(count);if(assessment.deadline_at){const deadline=document.createElement('span');deadline.textContent='Plazo: '+new Date(assessment.deadline_at).toLocaleString('es-UY',{dateStyle:'medium',timeStyle:'short'});meta.append(deadline)}if(Number(assessment.time_limit_minutes)>0){const limit=document.createElement('span');limit.textContent='Duración: '+assessment.time_limit_minutes+' min';meta.append(limit)}const pass=document.createElement('span');pass.textContent='Mínimo: '+assessment.passing_percentage+'%';meta.append(pass);card.append(meta);
   if(latest?.status==='graded'){
    const review=reviewsByAttempt.get(latest.id);
    if(review){
@@ -85,8 +87,9 @@ async function loadStudentAssessments(){
     detail.addEventListener('click',async()=>{details.hidden=!details.hidden;detail.textContent=details.hidden?'Ver devolución por pregunta':'Ocultar devolución';if(!details.childElementCount&&!details.hidden){const {data:responses}=await authClient.from('course_assessment_responses').select('question_id,awarded_points,teacher_feedback,answer_text,selected_option').eq('attempt_id',latest.id);const {data:questions}=await authClient.from('course_assessment_questions').select('id,prompt,points,options').eq('assessment_id',assessment.id).order('position');for(const q of questions||[]){const r=(responses||[]).find(x=>x.question_id===q.id),item=document.createElement('div');item.className='assessment-feedback';const qTitle=document.createElement('strong');qTitle.textContent=q.prompt;const answer=document.createElement('p');answer.textContent='Tu respuesta: '+(r?.selected_option!==null&&r?.selected_option!==undefined?q.options[r.selected_option]:(r?.answer_text||''));const mark=document.createElement('p');mark.textContent='Puntaje: '+(r?.awarded_points||0)+' / '+q.points+(r?.teacher_feedback?' · '+r.teacher_feedback:'');item.append(qTitle,answer,mark);details.append(item)}}});
     card.append(feedback,detail,details)
    }
+    if(own.length<assessment.max_attempts&&assessment.status==='published'&&(!assessment.deadline_at||new Date(assessment.deadline_at)>new Date())){const retry=document.createElement('button');retry.type='button';retry.className='assessment-mode-button';retry.textContent='Comenzar otro intento';retry.addEventListener('click',()=>beginAssessment(assessment,retry));card.append(retry)}
   }else if(latest?.status==='submitted'){const note=document.createElement('p');note.textContent='Tu entrega quedó enviada. El profesor te avisará cuando esté corregida.';card.append(note)}
-  else{const start=document.createElement('button');start.type='button';start.className='button';start.textContent=latest?.status==='in_progress'?'Continuar evaluación':'Comenzar evaluación';start.disabled=own.length>=assessment.max_attempts&&!latest;start.addEventListener('click',()=>beginAssessment(assessment,start));card.append(start)}
+  else{const start=document.createElement('button');start.type='button';start.className='button';start.textContent=latest?.status==='in_progress'?'Continuar evaluación':'Comenzar evaluación';const expired=assessment.deadline_at&&new Date(assessment.deadline_at)<=new Date();start.disabled=(own.length>=assessment.max_attempts&&!latest)||assessment.status!=='published'||Boolean(expired);if(expired){const closed=document.createElement('p');closed.textContent='El plazo de esta evaluación finalizó.';card.append(closed)}start.addEventListener('click',()=>beginAssessment(assessment,start));card.append(start)}
   list.append(card)
  }
 }
@@ -109,6 +112,22 @@ async function beginAssessment(assessment,button){
  });
  assessmentSetStatus('assessmentDraftStatus',responses?.length?'Borrador recuperado.':'Las respuestas se guardan automáticamente.');
  const form=document.getElementById('assessmentResponseForm');form.dataset.attemptId=attemptId;form.addEventListener('input',scheduleAssessmentDraftSave,{once:true});form.addEventListener('change',scheduleAssessmentDraftSave,{once:true});
+ startAssessmentTimer(assessment,attempt.started_at);
+}
+function assessmentDeadlineMs(assessment,startedAt){let end=Infinity;if(Number(assessment.time_limit_minutes)>0)end=Math.min(end,new Date(startedAt).getTime()+Number(assessment.time_limit_minutes)*60000);if(assessment.deadline_at)end=Math.min(end,new Date(assessment.deadline_at).getTime());return end}
+function startAssessmentTimer(assessment,startedAt){
+ clearInterval(assessmentTimerInterval);assessmentExpirySubmitting=false;const badge=document.getElementById('assessmentTimer'),end=assessmentDeadlineMs(assessment,startedAt);
+ if(!Number.isFinite(end)){badge.hidden=true;return}
+ badge.hidden=false;
+ const tick=async()=>{const remain=end-Date.now();if(remain<=0){badge.textContent='Tiempo finalizado · enviando respuestas';await expireAssessmentAttempt();return}const sec=Math.ceil(remain/1000);badge.textContent='Tiempo restante: '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+ tick();assessmentTimerInterval=setInterval(tick,1000)
+}
+async function expireAssessmentAttempt(){
+ if(assessmentExpirySubmitting||!currentAssessmentAttempt)return;assessmentExpirySubmitting=true;clearInterval(assessmentTimerInterval);clearTimeout(assessmentDraftTimer);
+ await saveAssessmentDraft();
+ const {error}=await authClient.rpc('submit_course_assessment',{p_attempt_id:currentAssessmentAttempt.id,p_responses:collectAssessmentResponses()});
+ if(error){assessmentExpirySubmitting=false;assessmentSetStatus('assessmentDraftStatus',error.message||'Se agotó el tiempo, pero no se pudo enviar. Pulsa “Enviar para corrección”.',true);return}
+ document.getElementById('assessmentTimer').hidden=true;currentAssessmentAttempt=null;currentAssessmentData=null;document.getElementById('assessmentTakingView').hidden=true;document.getElementById('studentAssessmentList').hidden=false;await loadStudentAssessments()
 }
 function collectAssessmentResponses(){return (currentAssessmentData?.questions||[]).map(q=>{const selected=document.querySelector('input[name="answer-'+q.id+'"]:checked'),written=document.querySelector('textarea[data-question-id="'+q.id+'"]');return {question_id:q.id,selected_option:selected?Number(selected.value):null,answer_text:written?.value.trim()||null}})}
 function scheduleAssessmentDraftSave(){clearTimeout(assessmentDraftTimer);assessmentDraftTimer=setTimeout(saveAssessmentDraft,700)}
@@ -120,26 +139,26 @@ async function saveAssessmentDraft(){
 }
 document.getElementById('assessmentResponseForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!currentAssessmentAttempt)return;
- const answers=collectAssessmentResponses(),missing=answers.some((a,i)=>currentAssessmentData.questions[i].question_type==='choice'?a.selected_option===null:!a.answer_text);
- if(missing){assessmentSetStatus('assessmentDraftStatus','Completa todas las preguntas antes de enviar.',true);return}
+ const answers=collectAssessmentResponses(),expired=assessmentDeadlineMs(currentAssessmentData,currentAssessmentAttempt.started_at)<=Date.now(),missing=answers.some((a,i)=>currentAssessmentData.questions[i].question_type==='choice'?a.selected_option===null:!a.answer_text);
+ if(missing&&!expired){assessmentSetStatus('assessmentDraftStatus','Completa todas las preguntas antes de enviar.',true);return}
  const button=document.getElementById('submitAssessmentButton');button.disabled=true;button.textContent='Enviando…';
  const {error}=await authClient.rpc('submit_course_assessment',{p_attempt_id:currentAssessmentAttempt.id,p_responses:answers});
  button.disabled=false;button.textContent='Enviar para corrección';
  if(error){assessmentSetStatus('assessmentDraftStatus',error.message||'No se pudo enviar la evaluación.',true);return}
- currentAssessmentAttempt=null;currentAssessmentData=null;document.getElementById('assessmentTakingView').hidden=true;document.getElementById('studentAssessmentList').hidden=false;await loadStudentAssessments();
+ clearInterval(assessmentTimerInterval);document.getElementById('assessmentTimer').hidden=true;currentAssessmentAttempt=null;currentAssessmentData=null;document.getElementById('assessmentTakingView').hidden=true;document.getElementById('studentAssessmentList').hidden=false;await loadStudentAssessments();
 });
-document.getElementById('assessmentBackButton').addEventListener('click',async()=>{if(!window.confirm('El intento seguirá abierto. Podrás retomarlo desde Evaluaciones. ¿Volver al listado?'))return;document.getElementById('assessmentTakingView').hidden=true;document.getElementById('studentAssessmentList').hidden=false;await loadStudentAssessments()});
+document.getElementById('assessmentBackButton').addEventListener('click',async()=>{if(!window.confirm('El intento seguirá abierto. Podrás retomarlo desde Evaluaciones. ¿Volver al listado?'))return;clearInterval(assessmentTimerInterval);document.getElementById('assessmentTimer').hidden=true;document.getElementById('assessmentTakingView').hidden=true;document.getElementById('studentAssessmentList').hidden=false;await loadStudentAssessments()});
 
 async function loadTeacherAssessmentList(){
  const list=document.getElementById('teacherAssessmentList'),status=document.getElementById('teacherAssessmentStatus');list.replaceChildren();status.textContent='Cargando…';status.classList.remove('error');
- const {data,error}=await authClient.from('course_assessments').select('id,module_title,title,max_attempts,status,created_at').order('created_at',{ascending:false});
+ const {data,error}=await authClient.from('course_assessments').select('id,module_title,title,max_attempts,time_limit_minutes,deadline_at,passing_percentage,status,created_at').order('created_at',{ascending:false});
  if(error){status.textContent='No se pudieron cargar evaluaciones. Revisa la configuración de Supabase.';status.classList.add('error');return}
  if(!data?.length){status.textContent='Todavía no hay evaluaciones. Puedes crear la primera aquí.';return}
  status.textContent='';
  for(const a of data){
   const card=document.createElement('article');card.className='assessment-card';
   const title=document.createElement('h3');title.textContent=a.title;
-  const info=document.createElement('p');info.textContent=a.module_title+' · '+(a.status==='published'?'Publicada':a.status==='closed'?'Cerrada':'Borrador');
+  const info=document.createElement('p');info.textContent=a.module_title+' · '+(a.status==='published'?'Publicada':a.status==='closed'?'Cerrada':'Borrador')+' · '+a.max_attempts+' intento(s) · '+(a.time_limit_minutes? a.time_limit_minutes+' min':'sin límite')+' · mínimo '+a.passing_percentage+'%'+(a.deadline_at?' · hasta '+new Date(a.deadline_at).toLocaleString('es-UY',{dateStyle:'short',timeStyle:'short'}):'');
   card.append(title,info);
   if(a.status==='published'){
    const close=document.createElement('button');close.type='button';close.className='assessment-mode-button';close.textContent='Cerrar evaluación';
@@ -170,7 +189,8 @@ document.getElementById('createAssessmentForm').addEventListener('submit',async 
  const questions=[...document.querySelectorAll('.assessment-question-editor')].map(el=>el.getData());
  if(!title||!moduleTitle||!questions.length||questions.some(q=>!q.prompt||!q.points||q.points<=0||(q.question_type==='choice'&&(q.options.some(x=>!x)||!q.options[q.correct_option])))){assessmentSetStatus('createAssessmentStatus','Revisa el título, el módulo y cada pregunta. Completa las cuatro opciones y marca la correcta.',true);return}
  const {data:{session}}=await authClient.auth.getSession();button.disabled=true;button.textContent='Publicando…';status.textContent='Guardando la evaluación…';status.classList.remove('error');
- const {data:assessment,error}=await authClient.from('course_assessments').insert({title,module_title:moduleTitle,instructions,max_attempts:1,status:'draft',created_by:session.user.id}).select('id').single();
+ const maxAttempts=Math.min(20,Math.max(1,Number(document.getElementById('newAssessmentMaxAttempts').value)||1)),timeLimit=Math.min(600,Math.max(0,Number(document.getElementById('newAssessmentTimeLimit').value)||0)),deadlineValue=document.getElementById('newAssessmentDeadline').value,deadlineAt=deadlineValue?new Date(deadlineValue).toISOString():null,passing=Math.min(100,Math.max(0,Number(document.getElementById('newAssessmentPassing').value)||0));
+  const {data:assessment,error}=await authClient.from('course_assessments').insert({title,module_title:moduleTitle,instructions,max_attempts:maxAttempts,time_limit_minutes:timeLimit,deadline_at:deadlineAt,passing_percentage:passing,status:'draft',created_by:session.user.id}).select('id').single();
  if(error){button.disabled=false;button.textContent='Publicar evaluación';assessmentSetStatus('createAssessmentStatus','No se pudo crear la evaluación. Comprueba que el esquema esté aplicado.',true);return}
  let problem=false;for(let i=0;i<questions.length;i++){const q=questions[i];const {data:created,error:createError}=await authClient.from('course_assessment_questions').insert({assessment_id:assessment.id,position:i,prompt:q.prompt,question_type:q.question_type,options:q.question_type==='choice'?q.options:[],points:q.points}).select('id').single();if(createError||!created){problem=true;break}if(q.question_type==='choice'){const {error:keyError}=await authClient.from('course_assessment_answer_keys').insert({question_id:created.id,correct_option:q.correct_option});if(keyError){problem=true;break}}}
  if(!problem){const {error:publishError}=await authClient.from('course_assessments').update({status:'published'}).eq('id',assessment.id);problem=Boolean(publishError)}
