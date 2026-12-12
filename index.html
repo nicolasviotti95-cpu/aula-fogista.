@@ -247,6 +247,7 @@ notificationsMarkRead.addEventListener('click',async()=>{
 document.addEventListener('click',event=>{if(notificationWrap&&!notificationWrap.contains(event.target)){notificationPanel.hidden=true;notificationsButton.setAttribute('aria-expanded','false')}});
 let accessCheckInProgress=false;
 let canManageCourse=false;
+let canManageAssessments=false;
 async function activateSession(session){
   if(!session?.user||!authClient||accessCheckInProgress)return;
   accessCheckInProgress=true;
@@ -540,14 +541,18 @@ document.getElementById('progressContinue').addEventListener('click',()=>{
 });
 async function checkUploadAdmin(){
  if(!authClient||!adminUploadButton)return;
- adminUploadButton.hidden=true;canManageCourse=false;
+ adminUploadButton.hidden=true;canManageCourse=false;canManageAssessments=false;
  try{
-  const {data,error}=await authClient.functions.invoke('r2-upload',{body:{action:'authorize'}});
-  canManageCourse=!error&&Boolean(data?.isAdmin);
+  const [{data:uploadData,error:uploadError},{data:staffData,error:staffError}]=await Promise.all([
+   authClient.functions.invoke('r2-upload',{body:{action:'authorize'}}),
+   authClient.rpc('is_course_staff')
+  ]);
+  canManageCourse=!uploadError&&Boolean(uploadData?.isAdmin);
+  canManageAssessments=!staffError&&staffData===true;
   adminUploadButton.hidden=!canManageCourse;
   const teacherToggle=document.getElementById('assessmentTeacherToggle');
-  if(teacherToggle)teacherToggle.hidden=!canManageCourse;
- }catch(error){console.warn('No se pudo consultar el permiso de carga.',error)}
+  if(teacherToggle)teacherToggle.hidden=!canManageAssessments;
+ }catch(error){console.warn('No se pudieron comprobar los permisos del aula.',error)}
 }
 function renderAssessmentPreview(){
  const student=document.getElementById('assessmentStudentView'),teacher=document.getElementById('assessmentTeacherView');
@@ -558,7 +563,7 @@ function renderAssessmentPreview(){
  if(toggle){toggle.hidden=!canManageCourse;toggle.textContent=showTeacher?'Vista alumno':'Vista docente';toggle.setAttribute('aria-pressed',String(showTeacher))}
 }
 document.getElementById('assessmentTeacherToggle').addEventListener('click',()=>{
- if(!canManageCourse)return;
+ if(!canManageAssessments)return;
  const showTeacher=sessionStorage.getItem('aula-assessment-view')!=='teacher';
  if(showTeacher)sessionStorage.setItem('aula-assessment-view','teacher');else sessionStorage.removeItem('aula-assessment-view');
  renderAssessmentPreview();
